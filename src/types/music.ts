@@ -1,3 +1,5 @@
+import type { HTMLAttributes, Ref } from 'react';
+
 export type VisualModeId = 'thermal-fluid' | 'assembly-ghost' | 'signal-organism';
 
 export type MusicMode = 'generate' | 'template';
@@ -44,4 +46,15 @@ export interface TemplateDefinition {
   description: string;
   defaultBpm: number;
   code: string;
+}
+
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      'strudel-editor': HTMLAttributes<HTMLElement> & {
+        code?: string;
+        ref?: Ref<HTMLElement>;
+      };
+    }
+  }
 }
