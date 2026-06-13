@@ -1,7 +1,57 @@
+import { useState } from 'react';
+import { RuleBasedDetroitGenerator } from './music/ruleBasedGenerator';
+import { TemplateVariantGenerator } from './music/templateGenerator';
+import { TEMPLATES } from './music/templates';
+import { StrudelConsole } from './strudel/StrudelConsole';
+import { usePieceTimeline } from './timeline/usePieceTimeline';
+import type { GeneratedPiece, MusicMode, VisualModeId } from './types/music';
+import { Controls } from './ui/Controls';
+import { VisualStage } from './visuals/VisualStage';
+
+const ruleGenerator = new RuleBasedDetroitGenerator();
+const templateGenerator = new TemplateVariantGenerator();
+
 export function App() {
+  const [visualMode, setVisualMode] = useState<VisualModeId>('thermal-fluid');
+  const [musicMode, setMusicMode] = useState<MusicMode>('generate');
+  const [templateId, setTemplateId] = useState(TEMPLATES[0].id);
+  const [piece, setPiece] = useState<GeneratedPiece | null>(null);
+  const [code, setCode] = useState('// Click Generate to create a 45s Detroit Techno Strudel sketch.');
+  const timeline = usePieceTimeline(piece?.durationSeconds ?? 45, piece?.bpm ?? 136);
+
+  const generate = async () => {
+    const selectedTemplate = TEMPLATES.find((template) => template.id === templateId) ?? TEMPLATES[0];
+    const generator = musicMode === 'template' ? templateGenerator : ruleGenerator;
+    const nextPiece = await generator.generate({
+      seed: `${Date.now()}-${Math.random().toString(16).slice(2)}-${performance.now()}`,
+      bpm: musicMode === 'template' ? selectedTemplate.defaultBpm : 136,
+      visualMode,
+      intensity: 0.78,
+      templateId,
+    });
+
+    setPiece(nextPiece);
+    setCode(nextPiece.strudelCode);
+    timeline.stop();
+  };
+
   return (
     <main className="app-shell">
-      <section className="stage-placeholder">Detroit Techno Strudel Visualizer</section>
+      <VisualStage mode={visualMode} snapshot={timeline.snapshot} />
+      <Controls
+        visualMode={visualMode}
+        musicMode={musicMode}
+        templateId={templateId}
+        sectionLabel={timeline.snapshot.section.label}
+        isPlaying={timeline.isPlaying}
+        onVisualModeChange={setVisualMode}
+        onMusicModeChange={setMusicMode}
+        onTemplateChange={setTemplateId}
+        onGenerate={generate}
+        onPlay={timeline.play}
+        onStop={timeline.stop}
+      />
+      <StrudelConsole code={code} onCodeChange={setCode} isOpen />
     </main>
   );
 }
