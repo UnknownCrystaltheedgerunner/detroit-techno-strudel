@@ -37,6 +37,9 @@ export function usePieceTimeline(duration = 45, bpm = 136) {
   const [snapshot, setSnapshot] = useState(() => getTimelineSnapshot(0, duration, bpm));
   const animationFrameRef = useRef<number | null>(null);
   const startedAtRef = useRef<number | null>(null);
+  const latestConfigRef = useRef({ duration, bpm });
+
+  latestConfigRef.current = { duration, bpm };
 
   const cancelAnimationFrameLoop = useCallback(() => {
     if (animationFrameRef.current !== null) {
@@ -49,8 +52,8 @@ export function usePieceTimeline(duration = 45, bpm = 136) {
     cancelAnimationFrameLoop();
     startedAtRef.current = null;
     setIsPlaying(false);
-    setSnapshot(getTimelineSnapshot(0, duration, bpm));
-  }, [bpm, cancelAnimationFrameLoop, duration]);
+    setSnapshot(getTimelineSnapshot(0, latestConfigRef.current.duration, latestConfigRef.current.bpm));
+  }, [cancelAnimationFrameLoop]);
 
   const play = useCallback(() => {
     cancelAnimationFrameLoop();
@@ -63,7 +66,11 @@ export function usePieceTimeline(duration = 45, bpm = 136) {
       }
 
       const elapsedSeconds = (now - startedAtRef.current) / 1000;
-      const nextSnapshot = getTimelineSnapshot(elapsedSeconds, duration, bpm);
+      const nextSnapshot = getTimelineSnapshot(
+        elapsedSeconds,
+        latestConfigRef.current.duration,
+        latestConfigRef.current.bpm,
+      );
       setSnapshot(nextSnapshot);
 
       if (nextSnapshot.time >= nextSnapshot.duration) {
@@ -77,7 +84,7 @@ export function usePieceTimeline(duration = 45, bpm = 136) {
     };
 
     animationFrameRef.current = window.requestAnimationFrame(tick);
-  }, [bpm, cancelAnimationFrameLoop, duration]);
+  }, [cancelAnimationFrameLoop]);
 
   useEffect(() => {
     if (!isPlaying) {
