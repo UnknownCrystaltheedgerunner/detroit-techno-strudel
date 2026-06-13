@@ -32,14 +32,16 @@ export function getTimelineSnapshot(seconds: number, duration = 45, bpm = 136): 
   };
 }
 
-export function usePieceTimeline(duration = 45, bpm = 136) {
+export function usePieceTimeline(duration = 45, bpm = 136, onComplete?: () => void) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [snapshot, setSnapshot] = useState(() => getTimelineSnapshot(0, duration, bpm));
   const animationFrameRef = useRef<number | null>(null);
   const startedAtRef = useRef<number | null>(null);
   const latestConfigRef = useRef({ duration, bpm });
+  const onCompleteRef = useRef(onComplete);
 
   latestConfigRef.current = { duration, bpm };
+  onCompleteRef.current = onComplete;
 
   const cancelAnimationFrameLoop = useCallback(() => {
     if (animationFrameRef.current !== null) {
@@ -77,6 +79,7 @@ export function usePieceTimeline(duration = 45, bpm = 136) {
         startedAtRef.current = null;
         animationFrameRef.current = null;
         setIsPlaying(false);
+        onCompleteRef.current?.();
         return;
       }
 

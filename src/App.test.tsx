@@ -121,4 +121,22 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
     warn.mockRestore();
   });
+
+  it('toggles the Strudel console from the Code control', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    const toggle = screen.getByRole('button', { name: 'Code' });
+    const consolePanel = container.querySelector('.strudel-console');
+
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(consolePanel).toHaveClass('open');
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(consolePanel).not.toHaveClass('open');
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(consolePanel).toHaveClass('open');
+  });
 });

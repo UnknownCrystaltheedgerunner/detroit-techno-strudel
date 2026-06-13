@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { RuleBasedDetroitGenerator } from './music/ruleBasedGenerator';
 import { TemplateVariantGenerator } from './music/templateGenerator';
 import { TEMPLATES } from './music/templates';
@@ -17,8 +17,16 @@ export function App() {
   const [templateId, setTemplateId] = useState(TEMPLATES[0].id);
   const [piece, setPiece] = useState<GeneratedPiece | null>(null);
   const [code, setCode] = useState('// Click Generate to create a 45s Detroit Techno Strudel sketch.');
+  const [isConsoleOpen, setIsConsoleOpen] = useState(() =>
+    typeof window === 'undefined' || typeof window.matchMedia !== 'function'
+      ? true
+      : !window.matchMedia('(max-width: 860px)').matches,
+  );
   const strudelRef = useRef<StrudelConsoleHandle>(null);
-  const timeline = usePieceTimeline(piece?.durationSeconds ?? 45, piece?.bpm ?? 136);
+  const stopStrudel = useCallback(async () => {
+    await strudelRef.current?.stop();
+  }, []);
+  const timeline = usePieceTimeline(piece?.durationSeconds ?? 45, piece?.bpm ?? 136, stopStrudel);
 
   const generate = async () => {
     await strudelRef.current?.stop();
@@ -52,7 +60,7 @@ export function App() {
 
   return (
     <main className="app-shell">
-      <VisualStage mode={visualMode} snapshot={timeline.snapshot} />
+      <VisualStage mode={visualMode} snapshot={timeline.snapshot} visualHints={piece?.visualHints ?? []} />
       <Controls
         visualMode={visualMode}
         musicMode={musicMode}
@@ -66,7 +74,15 @@ export function App() {
         onPlay={handlePlay}
         onStop={handleStop}
       />
-      <StrudelConsole ref={strudelRef} code={code} onCodeChange={setCode} isOpen />
+      <button
+        type="button"
+        className="console-toggle"
+        aria-pressed={isConsoleOpen}
+        onClick={() => setIsConsoleOpen((current) => !current)}
+      >
+        Code
+      </button>
+      <StrudelConsole ref={strudelRef} code={code} onCodeChange={setCode} isOpen={isConsoleOpen} />
     </main>
   );
 }

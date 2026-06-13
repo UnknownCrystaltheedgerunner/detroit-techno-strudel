@@ -55,6 +55,7 @@ describe('VisualStage', () => {
           energy: 0.58,
           section: { id: 'groove', label: 'Groove', start: 8, end: 18, energy: 0.58 },
         }}
+        visualHints={[{ at: 12, type: 'heat-bloom', strength: 0.8 }]}
       />,
     );
 

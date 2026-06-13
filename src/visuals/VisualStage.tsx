@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { TimelineSnapshot } from '../timeline/usePieceTimeline';
-import type { VisualModeId } from '../types/music';
+import type { VisualHint, VisualModeId } from '../types/music';
 import { fragmentShaders, vertexShader } from './shaders';
 
 interface VisualStageProps {
   mode: VisualModeId;
   snapshot: TimelineSnapshot;
+  visualHints?: VisualHint[];
 }
 
 const labels: Record<VisualModeId, string> = {
@@ -15,13 +16,27 @@ const labels: Record<VisualModeId, string> = {
   'signal-organism': 'Signal Organism',
 };
 
-export function VisualStage({ mode, snapshot }: VisualStageProps) {
+function getHintPulse(time: number, visualHints: VisualHint[]) {
+  return visualHints.reduce((pulse, hint) => {
+    const age = time - hint.at;
+
+    if (age < 0 || age > 2.4) {
+      return pulse;
+    }
+
+    const decay = 1 - age / 2.4;
+    return Math.max(pulse, hint.strength * decay);
+  }, 0);
+}
+
+export function VisualStage({ mode, snapshot, visualHints = [] }: VisualStageProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uEnergy: { value: snapshot.energy },
       uBeat: { value: snapshot.beatPhase },
+      uHint: { value: getHintPulse(snapshot.time, visualHints) },
     }),
     [],
   );
@@ -79,7 +94,8 @@ export function VisualStage({ mode, snapshot }: VisualStageProps) {
   useEffect(() => {
     uniforms.uEnergy.value = snapshot.energy;
     uniforms.uBeat.value = snapshot.beatPhase;
-  }, [snapshot.beatPhase, snapshot.energy, uniforms]);
+    uniforms.uHint.value = getHintPulse(snapshot.time, visualHints);
+  }, [snapshot.beatPhase, snapshot.energy, snapshot.time, uniforms, visualHints]);
 
   return <div ref={hostRef} className="visual-stage" aria-label={`${labels[mode]} visual stage`} />;
 }

@@ -114,6 +114,20 @@ describe('usePieceTimeline', () => {
     expect(animationFrameMock.pendingFrameCount()).toBe(0);
   });
 
+  it('calls onComplete when playback reaches the configured duration', () => {
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => usePieceTimeline(1, 136, onComplete));
+
+    act(() => {
+      result.current.play();
+    });
+    act(() => {
+      animationFrameMock.step(1200);
+    });
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
   it('cancels pending animation frames on unmount', () => {
     const { result, unmount } = renderHook(() => usePieceTimeline());
 
