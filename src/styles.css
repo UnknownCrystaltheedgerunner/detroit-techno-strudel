@@ -216,3 +216,40 @@ select {
     border-left: 0;
   }
 }
+
+@media (max-height: 620px) and (max-width: 860px) {
+  body {
+    overflow: auto;
+  }
+
+  .app-shell {
+    min-height: 100vh;
+    overflow: auto;
+    padding: 12px;
+  }
+
+  .visual-stage {
+    position: fixed;
+  }
+
+  .controls,
+  .strudel-console {
+    position: relative;
+    right: auto;
+    left: auto;
+  }
+
+  .controls {
+    top: auto;
+    margin-bottom: 44px;
+  }
+
+  .strudel-console {
+    bottom: auto;
+    max-height: none;
+  }
+
+  .code-fallback {
+    min-height: 150px;
+  }
+}

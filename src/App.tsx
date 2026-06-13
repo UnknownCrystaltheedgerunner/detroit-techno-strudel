@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { RuleBasedDetroitGenerator } from './music/ruleBasedGenerator';
 import { TemplateVariantGenerator } from './music/templateGenerator';
 import { TEMPLATES } from './music/templates';
-import { StrudelConsole } from './strudel/StrudelConsole';
+import { StrudelConsole, type StrudelConsoleHandle } from './strudel/StrudelConsole';
 import { usePieceTimeline } from './timeline/usePieceTimeline';
 import type { GeneratedPiece, MusicMode, VisualModeId } from './types/music';
 import { Controls } from './ui/Controls';
@@ -17,6 +17,7 @@ export function App() {
   const [templateId, setTemplateId] = useState(TEMPLATES[0].id);
   const [piece, setPiece] = useState<GeneratedPiece | null>(null);
   const [code, setCode] = useState('// Click Generate to create a 45s Detroit Techno Strudel sketch.');
+  const strudelRef = useRef<StrudelConsoleHandle>(null);
   const timeline = usePieceTimeline(piece?.durationSeconds ?? 45, piece?.bpm ?? 136);
 
   const generate = async () => {
@@ -35,6 +36,16 @@ export function App() {
     timeline.stop();
   };
 
+  const handlePlay = () => {
+    strudelRef.current?.play();
+    timeline.play();
+  };
+
+  const handleStop = () => {
+    strudelRef.current?.stop();
+    timeline.stop();
+  };
+
   return (
     <main className="app-shell">
       <VisualStage mode={visualMode} snapshot={timeline.snapshot} />
@@ -48,10 +59,10 @@ export function App() {
         onMusicModeChange={setMusicMode}
         onTemplateChange={setTemplateId}
         onGenerate={generate}
-        onPlay={timeline.play}
-        onStop={timeline.stop}
+        onPlay={handlePlay}
+        onStop={handleStop}
       />
-      <StrudelConsole code={code} onCodeChange={setCode} isOpen />
+      <StrudelConsole ref={strudelRef} code={code} onCodeChange={setCode} isOpen />
     </main>
   );
 }

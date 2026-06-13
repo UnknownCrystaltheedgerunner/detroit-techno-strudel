@@ -62,4 +62,25 @@ describe('App', () => {
     await user.selectOptions(screen.getByLabelText('Visual mode'), 'signal-organism');
     expect(screen.getByLabelText('Signal Organism visual stage')).toBeInTheDocument();
   });
+
+  it('coordinates Strudel playback with the visual timeline', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const play = vi.fn();
+    const stop = vi.fn();
+    const editorElement = document.querySelector('strudel-editor') as HTMLElement & {
+      editor?: { play: () => void; stop: () => void };
+    };
+    editorElement.editor = { play, stop };
+
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
 });
