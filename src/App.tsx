@@ -21,6 +21,7 @@ export function App() {
   const timeline = usePieceTimeline(piece?.durationSeconds ?? 45, piece?.bpm ?? 136);
 
   const generate = async () => {
+    await strudelRef.current?.stop();
     const selectedTemplate = TEMPLATES.find((template) => template.id === templateId) ?? TEMPLATES[0];
     const generator = musicMode === 'template' ? templateGenerator : ruleGenerator;
     const nextPiece = await generator.generate({
@@ -36,13 +37,16 @@ export function App() {
     timeline.stop();
   };
 
-  const handlePlay = () => {
-    strudelRef.current?.play();
-    timeline.play();
+  const handlePlay = async () => {
+    const canStartTimeline = (await strudelRef.current?.play()) ?? true;
+
+    if (canStartTimeline) {
+      timeline.play();
+    }
   };
 
-  const handleStop = () => {
-    strudelRef.current?.stop();
+  const handleStop = async () => {
+    await strudelRef.current?.stop();
     timeline.stop();
   };
 

@@ -83,4 +83,42 @@ describe('App', () => {
     expect(stop).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
   });
+
+  it('stops Strudel playback and resets controls when generating while playing', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const play = vi.fn();
+    const stop = vi.fn();
+    const editorElement = document.querySelector('strudel-editor') as HTMLElement & {
+      editor?: { play: () => void; stop: () => void };
+    };
+    editorElement.editor = { play, stop };
+
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
+
+  it('does not start the visual timeline when Strudel play rejects', async () => {
+    const user = userEvent.setup();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(<App />);
+
+    const editorElement = document.querySelector('strudel-editor') as HTMLElement & {
+      editor?: { play: () => Promise<void> };
+    };
+    editorElement.editor = { play: vi.fn().mockRejectedValue(new Error('play failed')) };
+
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+    warn.mockRestore();
+  });
 });

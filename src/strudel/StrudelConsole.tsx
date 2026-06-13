@@ -9,17 +9,17 @@ interface StrudelConsoleProps {
 }
 
 export interface StrudelConsoleHandle {
-  play: () => void;
-  stop: () => void;
+  play: () => Promise<boolean>;
+  stop: () => Promise<void>;
 }
 
 type PlaybackMethods = {
-  play?: () => void;
-  start?: () => void;
-  evaluate?: () => void;
-  run?: () => void;
-  stop?: () => void;
-  hush?: () => void;
+  play?: () => void | Promise<void>;
+  start?: () => void | Promise<void>;
+  evaluate?: () => void | Promise<void>;
+  run?: () => void | Promise<void>;
+  stop?: () => void | Promise<void>;
+  hush?: () => void | Promise<void>;
 };
 
 type StrudelPlaybackTarget = HTMLElement &
@@ -27,12 +27,12 @@ type StrudelPlaybackTarget = HTMLElement &
     editor?: PlaybackMethods;
   };
 
-function callFirstAvailableMethod(target: PlaybackMethods | undefined, methodNames: Array<keyof PlaybackMethods>) {
+async function callFirstAvailableMethod(target: PlaybackMethods | undefined, methodNames: Array<keyof PlaybackMethods>) {
   for (const methodName of methodNames) {
     const method = target?.[methodName];
 
     if (typeof method === 'function') {
-      method.call(target);
+      await method.call(target);
       return true;
     }
   }
@@ -40,17 +40,19 @@ function callFirstAvailableMethod(target: PlaybackMethods | undefined, methodNam
   return false;
 }
 
-function invokeEditorMethod(
+async function invokeEditorMethod(
   element: StrudelPlaybackTarget | null,
   methodNames: Array<keyof PlaybackMethods>,
   action: keyof StrudelConsoleHandle,
 ) {
   try {
-    if (!callFirstAvailableMethod(element?.editor, methodNames)) {
-      callFirstAvailableMethod(element ?? undefined, methodNames);
+    if (!(await callFirstAvailableMethod(element?.editor, methodNames))) {
+      await callFirstAvailableMethod(element ?? undefined, methodNames);
     }
+    return true;
   } catch (error) {
     console.warn(`Unable to ${action} Strudel editor.`, error);
+    return false;
   }
 }
 
@@ -66,7 +68,9 @@ export const StrudelConsole = forwardRef<StrudelConsoleHandle, StrudelConsolePro
 
   useImperativeHandle(ref, () => ({
     play: () => invokeEditorMethod(editorRef.current as StrudelPlaybackTarget | null, ['play', 'start', 'evaluate', 'run'], 'play'),
-    stop: () => invokeEditorMethod(editorRef.current as StrudelPlaybackTarget | null, ['stop', 'hush'], 'stop'),
+    stop: async () => {
+      await invokeEditorMethod(editorRef.current as StrudelPlaybackTarget | null, ['stop', 'hush'], 'stop');
+    },
   }));
 
   return (
