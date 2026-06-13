@@ -1,0 +1,36 @@
+:root {
+  color: #f3f0e8;
+  background: #050506;
+  font-family: "IBM Plex Mono", "Azeret Mono", monospace;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: #050506;
+}
+
+.stage-placeholder {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: #f3f0e8;
+  letter-spacing: 0;
+}
