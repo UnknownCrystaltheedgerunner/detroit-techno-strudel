@@ -14,6 +14,11 @@ describe('arrangement sections', () => {
     expect(getSectionAtTime(22).id).toBe('peak');
     expect(getSectionAtTime(44.9).id).toBe('outro');
   });
+
+  it('clamps negative and non-finite timestamps to intro', () => {
+    expect(getSectionAtTime(-1).id).toBe('intro');
+    expect(getSectionAtTime(Number.NaN).id).toBe('intro');
+  });
 });
 
 describe('RuleBasedDetroitGenerator', () => {
@@ -29,6 +34,19 @@ describe('RuleBasedDetroitGenerator', () => {
     expect(first.strudelCode).toContain('setcps');
     expect(first.strudelCode).toContain('arrangement: 45s');
     expect(first.visualHints.length).toBeGreaterThan(0);
+  });
+
+  it('returns independent section objects for generated pieces', async () => {
+    const generator = new RuleBasedDetroitGenerator();
+    const input = { seed: 'section-isolation', bpm: 136, visualMode: 'assembly-ghost' as const, intensity: 0.7 };
+
+    const first = await generator.generate(input);
+    const second = await generator.generate({ ...input, seed: 'section-isolation-2' });
+
+    first.sections[0].label = 'Mutated Intro';
+
+    expect(second.sections[0].label).toBe('Intro');
+    expect(ARRANGEMENT_SECTIONS[0].label).toBe('Intro');
   });
 });
 

@@ -1,4 +1,4 @@
-import { ARRANGEMENT_SECTIONS } from './sections';
+import { cloneArrangementSections } from './sections';
 import { getTemplate } from './templates';
 import type { GeneratedPiece, GenerationInput, MusicGenerator, VisualHint } from '../types/music';
 
@@ -19,7 +19,7 @@ export class TemplateVariantGenerator implements MusicGenerator {
       durationSeconds: 45,
       bpm,
       strudelCode: template.code.replace(/setcps\((\d+)\/60\/4\)/, `setcps(${bpm}/60/4)`),
-      sections: ARRANGEMENT_SECTIONS,
+      sections: cloneArrangementSections(),
       visualHints,
     };
   }

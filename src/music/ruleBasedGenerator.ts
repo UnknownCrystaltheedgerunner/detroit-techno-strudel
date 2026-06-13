@@ -1,4 +1,4 @@
-import { ARRANGEMENT_SECTIONS } from './sections';
+import { cloneArrangementSections } from './sections';
 import type { GeneratedPiece, GenerationInput, MusicGenerator, VisualHint } from '../types/music';
 
 function hashSeed(seed: string): number {
@@ -43,7 +43,7 @@ stack(
       durationSeconds: 45,
       bpm,
       strudelCode,
-      sections: ARRANGEMENT_SECTIONS,
+      sections: cloneArrangementSections(),
       visualHints,
     };
   }
