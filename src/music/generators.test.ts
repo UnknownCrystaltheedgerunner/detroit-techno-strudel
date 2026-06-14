@@ -48,21 +48,59 @@ describe('RuleBasedDetroitGenerator', () => {
     expect(second.sections[0].label).toBe('Intro');
     expect(ARRANGEMENT_SECTIONS[0].label).toBe('Intro');
   });
+
+  it('generates high-pressure electro-techno roles instead of a soft loop', async () => {
+    const generator = new RuleBasedDetroitGenerator();
+    const piece = await generator.generate({
+      seed: 'mills-electro-pressure',
+      bpm: 142,
+      visualMode: 'thermal-fluid',
+      intensity: 0.9,
+    });
+
+    expect(piece.bpm).toBeGreaterThanOrEqual(140);
+    expect(piece.strudelCode).toContain('style: high-pressure electro-techno');
+    expect(piece.strudelCode).toContain('Engine');
+    expect(piece.strudelCode).toContain('Fracture');
+    expect(piece.strudelCode).toContain('RobotBass');
+    expect(piece.strudelCode).toContain('OrbitSignal');
+    expect(piece.strudelCode).toContain('ride');
+    expect(piece.strudelCode).toContain('rim');
+    expect(piece.strudelCode).toContain('octave-jump');
+  });
 });
 
 describe('TemplateVariantGenerator', () => {
   it('loads a known template and preserves the generator contract', async () => {
     const generator = new TemplateVariantGenerator();
     const piece = await generator.generate({
-      seed: 'sub',
-      bpm: 132,
+      seed: 'bell',
+      bpm: 144,
       visualMode: 'signal-organism',
       intensity: 0.6,
-      templateId: 'subsurface-relay',
+      templateId: 'bell-pressure-protocol',
     });
 
-    expect(piece.title).toContain('Subsurface Relay');
+    expect(piece.title).toContain('Bell Pressure Protocol');
     expect(piece.durationSeconds).toBe(45);
-    expect(piece.strudelCode).toContain('Subsurface Relay');
+    expect(piece.strudelCode).toContain('Bell Pressure Protocol');
+  });
+
+  it('ships hard electro-techno templates as the curated starting points', async () => {
+    const generator = new TemplateVariantGenerator();
+    const piece = await generator.generate({
+      seed: 'slam',
+      bpm: 144,
+      visualMode: 'thermal-fluid',
+      intensity: 0.85,
+      templateId: 'electro-slam-vector',
+    });
+
+    expect(piece.title).toContain('Electro Slam Vector');
+    expect(piece.bpm).toBe(144);
+    expect(piece.strudelCode).toContain('style: high-pressure electro-techno');
+    expect(piece.strudelCode).toContain('RobotBass');
+    expect(piece.strudelCode).toContain('Fracture');
+    expect(piece.strudelCode).toContain('hard return');
   });
 });
