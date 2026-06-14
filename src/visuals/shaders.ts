@@ -21,8 +21,7 @@ float field(vec2 p) {
   float a = sin((p.x + uTime * 0.34) * 9.0 + sin(p.y * 6.0));
   float b = cos((p.y - uTime * 0.28) * 12.0 + cos(p.x * 5.0));
   float c = sin((p.x + p.y) * 18.0 - uTime * 0.72);
-  float shock = sin(atan(p.y, p.x) * 7.0 + uTime * 2.4) * 0.12;
-  return a * 0.34 + b * 0.3 + c * 0.22 + shock;
+  return a * 0.34 + b * 0.3 + c * 0.22;
 }
 
 void main() {
