@@ -63,6 +63,19 @@ describe('App', () => {
     expect(screen.getByLabelText('Signal Organism visual stage')).toBeInTheDocument();
   });
 
+  it('offers AI rewrite mode with local fallback generation', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.selectOptions(screen.getByLabelText('Music mode'), 'ai');
+    await user.click(screen.getByRole('button', { name: 'Generate' }));
+
+    expect((screen.getByLabelText('Strudel code') as HTMLTextAreaElement).value).toContain(
+      'style: high-pressure electro-techno',
+    );
+  });
+
   it('coordinates Strudel playback with the visual timeline', async () => {
     const user = userEvent.setup();
 

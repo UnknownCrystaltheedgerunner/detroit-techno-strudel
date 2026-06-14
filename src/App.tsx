@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { AIRewriteGenerator, createEndpointRewriteClient } from './music/aiRewriteGenerator';
 import { RuleBasedDetroitGenerator } from './music/ruleBasedGenerator';
 import { TemplateVariantGenerator } from './music/templateGenerator';
 import { TEMPLATES } from './music/templates';
@@ -10,6 +11,10 @@ import { VisualStage } from './visuals/VisualStage';
 
 const ruleGenerator = new RuleBasedDetroitGenerator();
 const templateGenerator = new TemplateVariantGenerator();
+const aiRewriteGenerator = new AIRewriteGenerator(
+  ruleGenerator,
+  createEndpointRewriteClient(import.meta.env.VITE_AI_REWRITE_ENDPOINT),
+);
 
 export function App() {
   const [visualMode, setVisualMode] = useState<VisualModeId>('thermal-fluid');
@@ -31,7 +36,7 @@ export function App() {
   const generate = async () => {
     await strudelRef.current?.stop();
     const selectedTemplate = TEMPLATES.find((template) => template.id === templateId) ?? TEMPLATES[0];
-    const generator = musicMode === 'template' ? templateGenerator : ruleGenerator;
+    const generator = musicMode === 'template' ? templateGenerator : musicMode === 'ai' ? aiRewriteGenerator : ruleGenerator;
     const nextPiece = await generator.generate({
       seed: `${Date.now()}-${Math.random().toString(16).slice(2)}-${performance.now()}`,
       bpm: musicMode === 'template' ? selectedTemplate.defaultBpm : 136,

@@ -50,6 +50,7 @@ export function Controls({
         <select value={musicMode} onChange={(event) => onMusicModeChange(event.target.value as MusicMode)}>
           <option value="generate">Automatic</option>
           <option value="template">Template</option>
+          <option value="ai">AI Rewrite</option>
         </select>
       </label>
 

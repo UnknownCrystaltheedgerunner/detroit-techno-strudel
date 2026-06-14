@@ -2,7 +2,7 @@ import type { HTMLAttributes, Ref } from 'react';
 
 export type VisualModeId = 'thermal-fluid' | 'assembly-ghost' | 'signal-organism';
 
-export type MusicMode = 'generate' | 'template';
+export type MusicMode = 'generate' | 'template' | 'ai';
 
 export interface ArrangementSection {
   id: 'intro' | 'groove' | 'peak' | 'break' | 'outro';
