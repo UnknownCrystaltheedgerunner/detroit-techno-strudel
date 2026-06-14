@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AIRewriteGenerator, type AIRewriteClient } from './aiRewriteGenerator';
+import { AIRewriteGenerator, createDirectModelRewriteClient, type AIRewriteClient } from './aiRewriteGenerator';
 import type { GeneratedPiece, GenerationInput, MusicGenerator } from '../types/music';
 
 const input: GenerationInput = {
@@ -76,5 +76,51 @@ stack(
     const piece = await new AIRewriteGenerator(baseGenerator, client).generate(input);
 
     expect(piece).toEqual(basePiece);
+  });
+
+  it('calls a user-supplied OpenAI-compatible model API directly', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                title: 'Direct API Rewrite',
+                strudelCode: `// Direct API Rewrite - arrangement: 45s
+// style: high-pressure electro-techno
+setcps(144/60/4)
+stack(
+  // RobotBass
+  note("c2 ~ c3 bb1")
+)`,
+                notes: ['direct browser model call'],
+                riskLevel: 'safe',
+              }),
+            },
+          },
+        ],
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = createDirectModelRewriteClient({
+      apiKey: 'sk-user-key',
+      endpoint: 'https://example.com/v1/chat/completions',
+      model: 'user-model',
+    });
+    const result = await client?.rewrite(createBasePiece(), input);
+
+    expect(result?.title).toBe('Direct API Rewrite');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://example.com/v1/chat/completions',
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer sk-user-key',
+          'Content-Type': 'application/json',
+        },
+      }),
+    );
   });
 });

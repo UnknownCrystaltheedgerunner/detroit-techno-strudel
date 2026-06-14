@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { AIRewriteGenerator, createEndpointRewriteClient } from './music/aiRewriteGenerator';
+import { AIRewriteGenerator, createDirectModelRewriteClient } from './music/aiRewriteGenerator';
 import { RuleBasedDetroitGenerator } from './music/ruleBasedGenerator';
 import { TemplateVariantGenerator } from './music/templateGenerator';
 import { TEMPLATES } from './music/templates';
@@ -11,15 +11,14 @@ import { VisualStage } from './visuals/VisualStage';
 
 const ruleGenerator = new RuleBasedDetroitGenerator();
 const templateGenerator = new TemplateVariantGenerator();
-const aiRewriteGenerator = new AIRewriteGenerator(
-  ruleGenerator,
-  createEndpointRewriteClient(import.meta.env.VITE_AI_REWRITE_ENDPOINT),
-);
 
 export function App() {
   const [visualMode, setVisualMode] = useState<VisualModeId>('thermal-fluid');
   const [musicMode, setMusicMode] = useState<MusicMode>('generate');
   const [templateId, setTemplateId] = useState(TEMPLATES[0].id);
+  const [aiApiUrl, setAiApiUrl] = useState('');
+  const [aiApiKey, setAiApiKey] = useState('');
+  const [aiModel, setAiModel] = useState('');
   const [piece, setPiece] = useState<GeneratedPiece | null>(null);
   const [code, setCode] = useState('// Click Generate to create a 45s Detroit Techno Strudel sketch.');
   const [isConsoleOpen, setIsConsoleOpen] = useState(() =>
@@ -36,6 +35,10 @@ export function App() {
   const generate = async () => {
     await strudelRef.current?.stop();
     const selectedTemplate = TEMPLATES.find((template) => template.id === templateId) ?? TEMPLATES[0];
+    const aiRewriteGenerator = new AIRewriteGenerator(
+      ruleGenerator,
+      createDirectModelRewriteClient({ apiKey: aiApiKey, endpoint: aiApiUrl, model: aiModel }),
+    );
     const generator = musicMode === 'template' ? templateGenerator : musicMode === 'ai' ? aiRewriteGenerator : ruleGenerator;
     const nextPiece = await generator.generate({
       seed: `${Date.now()}-${Math.random().toString(16).slice(2)}-${performance.now()}`,
@@ -70,11 +73,17 @@ export function App() {
         visualMode={visualMode}
         musicMode={musicMode}
         templateId={templateId}
+        aiApiUrl={aiApiUrl}
+        aiApiKey={aiApiKey}
+        aiModel={aiModel}
         sectionLabel={timeline.snapshot.section.label}
         isPlaying={timeline.isPlaying}
         onVisualModeChange={setVisualMode}
         onMusicModeChange={setMusicMode}
         onTemplateChange={setTemplateId}
+        onAiApiUrlChange={setAiApiUrl}
+        onAiApiKeyChange={setAiApiKey}
+        onAiModelChange={setAiModel}
         onGenerate={generate}
         onPlay={handlePlay}
         onStop={handleStop}

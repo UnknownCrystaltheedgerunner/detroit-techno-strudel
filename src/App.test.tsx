@@ -76,6 +76,25 @@ describe('App', () => {
     );
   });
 
+  it('lets the user enter direct model API settings on the page', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    await user.selectOptions(screen.getByLabelText('Music mode'), 'ai');
+    const apiUrlInput = screen.getByLabelText('Model API URL');
+    const apiKeyInput = screen.getByLabelText('API key');
+    const modelInput = screen.getByLabelText('Model');
+
+    await user.type(apiUrlInput, 'https://example.com/v1/chat/completions');
+    await user.type(apiKeyInput, 'sk-user-key');
+    await user.type(modelInput, 'user-model');
+
+    expect(apiUrlInput).toHaveValue('https://example.com/v1/chat/completions');
+    expect(apiKeyInput).toHaveValue('sk-user-key');
+    expect(modelInput).toHaveValue('user-model');
+  });
+
   it('coordinates Strudel playback with the visual timeline', async () => {
     const user = userEvent.setup();
 
