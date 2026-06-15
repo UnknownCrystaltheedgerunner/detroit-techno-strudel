@@ -1,30 +1,87 @@
 {
-  "kick_dry": "kicks/kick_dry.wav",
-  "kick_hard": "kicks/kick_hard.wav",
-  "kick_distorted": "kicks/kick_distorted.wav",
-  "kick_short": "kicks/kick_short.wav",
-  "rumble_c": "bass/rumble_c.wav",
-  "rumble_f": "bass/rumble_f.wav",
-  "rumble_tail": "bass/rumble_tail.wav",
-  "sub_drone": "bass/sub_drone.wav",
-  "hat_tight": "hats/hat_tight.wav",
-  "hat_metal": "hats/hat_metal.wav",
-  "hat_open": "hats/hat_open.wav",
-  "ride_pressure": "hats/ride_pressure.wav",
-  "clap_dry": "snares-claps/clap_dry.wav",
-  "clap_industrial": "snares-claps/clap_industrial.wav",
-  "rim_short": "snares-claps/rim_short.wav",
-  "snare_snap": "snares-claps/snare_snap.wav",
-  "metal_hit": "percussion/metal_hit.wav",
-  "machine_tick": "percussion/machine_tick.wav",
-  "noise_shot": "percussion/noise_shot.wav",
-  "sync_accent": "percussion/sync_accent.wav",
-  "stab_minor": "synths/stab_minor.wav",
-  "stab_dark": "synths/stab_dark.wav",
-  "stab_filtered": "synths/stab_filtered.wav",
-  "alarm_bell": "synths/alarm_bell.wav",
-  "fx_riser": "fx/fx_riser.wav",
-  "fx_impact": "fx/fx_impact.wav",
-  "fx_noise_sweep": "fx/fx_noise_sweep.wav",
-  "fx_room_hit": "fx/fx_room_hit.wav"
+  "_base": "/samples/techno-kit/",
+  "kick_dry": [
+    "kicks/kick_dry.wav"
+  ],
+  "kick_hard": [
+    "kicks/kick_hard.wav"
+  ],
+  "kick_distorted": [
+    "kicks/kick_distorted.wav"
+  ],
+  "kick_short": [
+    "kicks/kick_short.wav"
+  ],
+  "rumble_c": [
+    "bass/rumble_c.wav"
+  ],
+  "rumble_f": [
+    "bass/rumble_f.wav"
+  ],
+  "rumble_tail": [
+    "bass/rumble_tail.wav"
+  ],
+  "sub_drone": [
+    "bass/sub_drone.wav"
+  ],
+  "hat_tight": [
+    "hats/hat_tight.wav"
+  ],
+  "hat_metal": [
+    "hats/hat_metal.wav"
+  ],
+  "hat_open": [
+    "hats/hat_open.wav"
+  ],
+  "ride_pressure": [
+    "hats/ride_pressure.wav"
+  ],
+  "clap_dry": [
+    "snares-claps/clap_dry.wav"
+  ],
+  "clap_industrial": [
+    "snares-claps/clap_industrial.wav"
+  ],
+  "rim_short": [
+    "snares-claps/rim_short.wav"
+  ],
+  "snare_snap": [
+    "snares-claps/snare_snap.wav"
+  ],
+  "metal_hit": [
+    "percussion/metal_hit.wav"
+  ],
+  "machine_tick": [
+    "percussion/machine_tick.wav"
+  ],
+  "noise_shot": [
+    "percussion/noise_shot.wav"
+  ],
+  "sync_accent": [
+    "percussion/sync_accent.wav"
+  ],
+  "stab_minor": [
+    "synths/stab_minor.wav"
+  ],
+  "stab_dark": [
+    "synths/stab_dark.wav"
+  ],
+  "stab_filtered": [
+    "synths/stab_filtered.wav"
+  ],
+  "alarm_bell": [
+    "synths/alarm_bell.wav"
+  ],
+  "fx_riser": [
+    "fx/fx_riser.wav"
+  ],
+  "fx_impact": [
+    "fx/fx_impact.wav"
+  ],
+  "fx_noise_sweep": [
+    "fx/fx_noise_sweep.wav"
+  ],
+  "fx_room_hit": [
+    "fx/fx_room_hit.wav"
+  ]
 }

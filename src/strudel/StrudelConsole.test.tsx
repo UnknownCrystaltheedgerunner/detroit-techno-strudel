@@ -58,4 +58,15 @@ describe('StrudelConsole', () => {
     expect(warn).toHaveBeenCalledWith('Unable to play Strudel editor.', expect.any(Error));
     warn.mockRestore();
   });
+
+  it('returns false when the embedded editor has no playback API yet', async () => {
+    const ref = createRef<StrudelConsoleHandle>();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    render(<StrudelConsole ref={ref} code="s('bd')" isOpen={true} onCodeChange={vi.fn()} />);
+
+    await expect(ref.current?.play()).resolves.toBe(false);
+
+    expect(warn).toHaveBeenCalledWith('Unable to find a play method on the Strudel editor.');
+    warn.mockRestore();
+  });
 });

@@ -47,7 +47,10 @@ async function invokeEditorMethod(
 ) {
   try {
     if (!(await callFirstAvailableMethod(element?.editor, methodNames))) {
-      await callFirstAvailableMethod(element ?? undefined, methodNames);
+      if (!(await callFirstAvailableMethod(element ?? undefined, methodNames))) {
+        console.warn(`Unable to find a ${action} method on the Strudel editor.`);
+        return false;
+      }
     }
     return true;
   } catch (error) {

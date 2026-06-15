@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { ARRANGEMENT_SECTIONS, getSectionAtTime } from './sections';
 import { TECHNO_KIT_SAMPLE_MAP_PATH, TECHNO_KIT_SAMPLES, pickKitSample } from './technoKit';
 import { RuleBasedDetroitGenerator } from './ruleBasedGenerator';
@@ -25,6 +26,18 @@ describe('techno kit metadata', () => {
 
   it('wraps negative seeds and offsets using normalized modulo', () => {
     expect(pickKitSample('kicks', -2, 1)).toBe('kick_short');
+  });
+
+  it('ships a Strudel-compatible sample map with a base URL and array values', () => {
+    const sampleMap = JSON.parse(readFileSync('public/samples/techno-kit/strudel.json', 'utf8')) as Record<
+      string,
+      string | string[]
+    >;
+
+    expect(sampleMap._base).toBe('/samples/techno-kit/');
+    expect(sampleMap.kick_hard).toEqual(['kicks/kick_hard.wav']);
+    expect(sampleMap.rumble_c).toEqual(['bass/rumble_c.wav']);
+    expect(sampleMap.stab_dark).toEqual(['synths/stab_dark.wav']);
   });
 });
 

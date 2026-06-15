@@ -213,7 +213,9 @@ function writeText(filePath, text) {
 fs.mkdirSync(outDir, { recursive: true });
 
 const samples = [];
-const strudel = {};
+const strudel = {
+  _base: '/samples/techno-kit/',
+};
 
 for (const spec of kit) {
   const relativePath = `${spec.dir}/${spec.name}.wav`;
@@ -227,7 +229,7 @@ for (const spec of kit) {
     license,
     tags: spec.tags,
   });
-  strudel[spec.name] = relativePath;
+  strudel[spec.name] = [relativePath];
 }
 
 writeText(path.join(outDir, 'manifest.json'), `${JSON.stringify({
