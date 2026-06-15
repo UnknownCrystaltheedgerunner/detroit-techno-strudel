@@ -1,7 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { ARRANGEMENT_SECTIONS, getSectionAtTime } from './sections';
+import { TECHNO_KIT_SAMPLE_MAP_PATH, TECHNO_KIT_SAMPLES, pickKitSample } from './technoKit';
 import { RuleBasedDetroitGenerator } from './ruleBasedGenerator';
 import { TemplateVariantGenerator } from './templateGenerator';
+
+describe('techno kit metadata', () => {
+  it('points at the bundled Strudel sample map', () => {
+    expect(TECHNO_KIT_SAMPLE_MAP_PATH).toBe('/samples/techno-kit/strudel.json');
+  });
+
+  it('lists core sample roles', () => {
+    expect(TECHNO_KIT_SAMPLES.kicks).toContain('kick_hard');
+    expect(TECHNO_KIT_SAMPLES.rumbles).toContain('rumble_c');
+    expect(TECHNO_KIT_SAMPLES.hats).toContain('hat_metal');
+    expect(TECHNO_KIT_SAMPLES.stabs).toContain('stab_dark');
+  });
+
+  it('picks deterministic samples within a role', () => {
+    const sample = pickKitSample('kicks', 4);
+
+    expect(pickKitSample('kicks', 4)).toBe(sample);
+    expect(TECHNO_KIT_SAMPLES.kicks).toContain(sample);
+  });
+});
 
 describe('arrangement sections', () => {
   it('cover exactly 45 seconds', () => {
