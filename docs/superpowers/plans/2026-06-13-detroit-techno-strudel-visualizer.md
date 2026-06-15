@@ -415,6 +415,8 @@ export function getEnergyAtTime(seconds: number): number {
 
 - [ ] **Step 5: Implement templates**
 
+Note: these original template examples were superseded by the built-in techno kit plan. Keep local sample-map usage here so future readers do not copy the old remote Dirt sample dependency.
+
 `src/music/templates.ts`:
 
 ```ts
@@ -428,13 +430,13 @@ export const TEMPLATES: TemplateDefinition[] = [
     defaultBpm: 138,
     code: `// Warehouse Vector - arrangement: 45s
 setcps(138/60/4)
-samples('github:tidalcycles/dirt-samples')
+samples('/samples/techno-kit/strudel.json')
 stack(
-  s("bd*4").bank("RolandTR909").gain(.95),
-  s("[~ hh]*8").gain(.35).room(.15),
-  s("<~ sn ~ sn>*2").gain(.5),
-  note("<c2 ~ c2 eb2>*2").s("sawtooth").lpf(sine.range(500, 1800).slow(8)).gain(.42),
-  note("<~ g4 ~ f4>*2").s("square").delay(.18).room(.4).gain(.22)
+  s("kick_hard*4").gain(.95),
+  s("[~ hat_metal]*8").gain(.35).room(.15),
+  s("<~ snare_snap ~ snare_snap>*2").gain(.5),
+  s("<rumble_c ~ rumble_tail ~>*2").lpf(sine.range(420, 900).slow(8)).gain(.32),
+  s("<~ stab_dark ~ alarm_bell>*2").delay(.18).room(.4).gain(.22)
 )`,
   },
   {
@@ -444,12 +446,12 @@ stack(
     defaultBpm: 132,
     code: `// Subsurface Relay - arrangement: 45s
 setcps(132/60/4)
-samples('github:tidalcycles/dirt-samples')
+samples('/samples/techno-kit/strudel.json')
 stack(
-  s("bd*4").bank("RolandTR909").gain(.9),
-  s("hh*8").gain(.22).pan(sine.slow(6)),
-  note("<c2 c2 ~ bb1>*4").s("sine").clip(.7).gain(.5),
-  note("<~ eb4 ~ g4>").s("sawtooth").lpf(900).delay(.25).gain(.18)
+  s("kick_dry*4").gain(.9),
+  s("hat_tight*8").gain(.22).pan(sine.slow(6)),
+  s("<rumble_c rumble_c ~ sub_drone>*4").clip(.7).gain(.5),
+  s("<~ stab_minor ~ stab_filtered>").lpf(900).delay(.25).gain(.18)
 )`,
   },
   {
@@ -459,12 +461,12 @@ stack(
     defaultBpm: 136,
     code: `// Acid Memory - arrangement: 45s
 setcps(136/60/4)
-samples('github:tidalcycles/dirt-samples')
+samples('/samples/techno-kit/strudel.json')
 stack(
-  s("bd*4").bank("RolandTR909").gain(.88),
-  s("[hh hh oh hh]*2").gain(.25),
-  note("<c2 eb2 c2 g1>*4").s("sawtooth").lpf(perlin.range(450, 2600).slow(5)).resonance(.7).gain(.38),
-  note("<~ c5 ~ bb4>*2").s("triangle").delay(.16).gain(.16)
+  s("kick_hard*4").gain(.88),
+  s("[hat_tight hat_metal hat_open hat_tight]*2").gain(.25),
+  s("<rumble_tail rumble_c rumble_tail sub_drone>*4").lpf(perlin.range(450, 1800).slow(5)).resonance(.7).gain(.34),
+  s("<~ alarm_bell ~ stab_filtered>*2").delay(.16).gain(.16)
 )`,
   },
   {
@@ -474,12 +476,12 @@ stack(
     defaultBpm: 130,
     code: `// Minimal Pressure - arrangement: 45s
 setcps(130/60/4)
-samples('github:tidalcycles/dirt-samples')
+samples('/samples/techno-kit/strudel.json')
 stack(
-  s("bd ~ bd bd").bank("RolandTR909").gain(.86),
-  s("<~ hh ~ hh>*2").gain(.2),
-  note("<c2 ~ ~ bb1>*2").s("square").lpf(700).gain(.32),
-  note("<~ ~ f4 ~>").s("sine").room(.7).gain(.14)
+  s("kick_short ~ kick_hard kick_hard").gain(.86),
+  s("<~ hat_tight ~ hat_metal>*2").gain(.2),
+  s("<rumble_c ~ ~ sub_drone>*2").lpf(700).gain(.32),
+  s("<~ ~ stab_dark ~>").room(.7).gain(.14)
 )`,
   },
 ];
@@ -508,10 +510,10 @@ function pick<T>(items: T[], seed: number, offset: number): T {
 export class RuleBasedDetroitGenerator implements MusicGenerator {
   async generate(input: GenerationInput): Promise<GeneratedPiece> {
     const seed = hashSeed(input.seed);
-    const kick = pick(['bd*4', 'bd ~ bd bd', 'bd*3 [~ bd]'], seed, 1);
-    const hats = pick(['[~ hh]*8', 'hh*8', '[hh hh oh hh]*2'], seed, 3);
-    const bass = pick(['<c2 ~ c2 eb2>*2', '<c2 eb2 c2 g1>*4', '<c2 c2 ~ bb1>*4'], seed, 5);
-    const stab = pick(['<~ g4 ~ f4>*2', '<~ eb4 ~ g4>', '<~ c5 ~ bb4>*2'], seed, 7);
+    const kick = pick(['kick_hard*4', 'kick_dry ~ kick_hard kick_hard', 'kick_short*3 [~ kick_hard]'], seed, 1);
+    const hats = pick(['[~ hat_metal]*8', 'hat_tight*8', '[hat_tight hat_metal hat_open hat_tight]*2'], seed, 3);
+    const rumble = pick(['<rumble_c ~ rumble_tail>*2', '<rumble_tail rumble_c sub_drone>*4', '<rumble_c rumble_c ~ sub_drone>*4'], seed, 5);
+    const stab = pick(['<~ stab_dark ~ alarm_bell>*2', '<~ stab_minor ~ stab_filtered>', '<~ alarm_bell ~ stab_dark>*2'], seed, 7);
     const title = pick(['Machine Bloom', 'Vector Heat', 'Civic Pulse', 'Night Assembly'], seed, 11);
     const bpm = Math.round(input.bpm);
     const visualHints: VisualHint[] = [
@@ -524,13 +526,13 @@ export class RuleBasedDetroitGenerator implements MusicGenerator {
     const strudelCode = `// ${title} - arrangement: 45s
 // visual: ${input.visualMode}
 setcps(${bpm}/60/4)
-samples('github:tidalcycles/dirt-samples')
+samples('/samples/techno-kit/strudel.json')
 stack(
-  s("${kick}").bank("RolandTR909").gain(.92),
+  s("${kick}").gain(.92),
   s("${hats}").gain(.28).room(.18),
-  s("<~ sn ~ sn>*2").gain(.42),
-  note("${bass}").s("sawtooth").lpf(perlin.range(420, 2400).slow(6)).gain(.4),
-  note("${stab}").s("square").delay(.2).room(.45).gain(.2)
+  s("<~ snare_snap ~ snare_snap>*2").gain(.42),
+  s("${rumble}").lpf(perlin.range(420, 1200).slow(6)).gain(.4),
+  s("${stab}").delay(.2).room(.45).gain(.2)
 )`;
 
     return {

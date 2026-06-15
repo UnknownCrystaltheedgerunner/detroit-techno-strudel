@@ -48,6 +48,7 @@ The frontend accepts the rewrite only if the returned code includes:
 - `Rumble`
 - `Pressure`
 - `Fracture`
+- `Stabs`
 
 The frontend rejects rewrites that depend on `github:tidalcycles/dirt-samples`. Use the built-in sample names from `public/samples/techno-kit/strudel.json`, such as `kick_hard`, `rumble_c`, `hat_metal`, `rim_short`, and `stab_dark`.
 
