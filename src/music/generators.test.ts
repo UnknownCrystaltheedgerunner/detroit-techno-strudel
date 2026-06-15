@@ -74,7 +74,7 @@ describe('RuleBasedDetroitGenerator', () => {
     expect(ARRANGEMENT_SECTIONS[0].label).toBe('Intro');
   });
 
-  it('generates high-pressure electro-techno roles instead of a soft loop', async () => {
+  it('generates role-aware Strudel code using the built-in techno kit', async () => {
     const generator = new RuleBasedDetroitGenerator();
     const piece = await generator.generate({
       seed: 'mills-electro-pressure',
@@ -84,14 +84,28 @@ describe('RuleBasedDetroitGenerator', () => {
     });
 
     expect(piece.bpm).toBeGreaterThanOrEqual(140);
-    expect(piece.strudelCode).toContain('style: high-pressure electro-techno');
+    expect(piece.strudelCode).toContain("samples('/samples/techno-kit/strudel.json')");
+    expect(piece.strudelCode).not.toContain('github:tidalcycles/dirt-samples');
+    expect(piece.strudelCode).toContain('style: Detroit 909 pressure + industrial club weight');
     expect(piece.strudelCode).toContain('Engine');
+    expect(piece.strudelCode).toContain('Rumble');
     expect(piece.strudelCode).toContain('Fracture');
-    expect(piece.strudelCode).toContain('RobotBass');
-    expect(piece.strudelCode).toContain('OrbitSignal');
-    expect(piece.strudelCode).toContain('ride');
-    expect(piece.strudelCode).toContain('rim');
-    expect(piece.strudelCode).toContain('octave-jump');
+    expect(piece.strudelCode).toContain('Pressure');
+    expect(piece.strudelCode).toMatch(
+      new RegExp(TECHNO_KIT_SAMPLES.kicks.join('|')),
+    );
+    expect(piece.strudelCode).toMatch(
+      new RegExp(TECHNO_KIT_SAMPLES.rumbles.join('|')),
+    );
+    expect(piece.strudelCode).toMatch(
+      new RegExp(TECHNO_KIT_SAMPLES.hats.join('|')),
+    );
+    expect(piece.strudelCode).toMatch(
+      new RegExp(TECHNO_KIT_SAMPLES.snaresClaps.join('|')),
+    );
+    expect(piece.strudelCode).toMatch(
+      new RegExp(TECHNO_KIT_SAMPLES.stabs.join('|')),
+    );
   });
 });
 
