@@ -22,6 +22,10 @@ describe('techno kit metadata', () => {
     expect(pickKitSample('kicks', 4)).toBe(sample);
     expect(TECHNO_KIT_SAMPLES.kicks).toContain(sample);
   });
+
+  it('wraps negative seeds and offsets using normalized modulo', () => {
+    expect(pickKitSample('kicks', -2, 1)).toBe('kick_short');
+  });
 });
 
 describe('arrangement sections', () => {

@@ -22,5 +22,6 @@ export interface SampleRoleChoice {
 
 export function pickKitSample(role: TechnoKitRole, seed: number, offset = 0): TechnoKitSampleName {
   const samples = TECHNO_KIT_SAMPLES[role];
-  return samples[Math.abs(seed + offset) % samples.length];
+  const index = ((seed + offset) % samples.length + samples.length) % samples.length;
+  return samples[index];
 }
