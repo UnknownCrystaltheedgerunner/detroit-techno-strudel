@@ -1,0 +1,315 @@
+{
+  "id": "built-in-techno-kit-v1",
+  "license": "Project-owned generated audio; redistributable with this application.",
+  "sampleRate": 44100,
+  "samples": [
+    {
+      "name": "kick_dry",
+      "role": "kick",
+      "path": "kicks/kick_dry.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "kick",
+        "dry",
+        "analog"
+      ]
+    },
+    {
+      "name": "kick_hard",
+      "role": "kick",
+      "path": "kicks/kick_hard.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "kick",
+        "hard",
+        "drive"
+      ]
+    },
+    {
+      "name": "kick_distorted",
+      "role": "kick",
+      "path": "kicks/kick_distorted.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "kick",
+        "distorted",
+        "industrial"
+      ]
+    },
+    {
+      "name": "kick_short",
+      "role": "kick",
+      "path": "kicks/kick_short.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "kick",
+        "short",
+        "tight"
+      ]
+    },
+    {
+      "name": "rumble_c",
+      "role": "bass",
+      "path": "bass/rumble_c.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "rumble",
+        "c",
+        "sub"
+      ]
+    },
+    {
+      "name": "rumble_f",
+      "role": "bass",
+      "path": "bass/rumble_f.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "rumble",
+        "f",
+        "sub"
+      ]
+    },
+    {
+      "name": "rumble_tail",
+      "role": "bass",
+      "path": "bass/rumble_tail.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "rumble",
+        "tail",
+        "warehouse"
+      ]
+    },
+    {
+      "name": "sub_drone",
+      "role": "bass",
+      "path": "bass/sub_drone.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "sub",
+        "drone",
+        "dark"
+      ]
+    },
+    {
+      "name": "hat_tight",
+      "role": "hat",
+      "path": "hats/hat_tight.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "hat",
+        "tight",
+        "noise"
+      ]
+    },
+    {
+      "name": "hat_metal",
+      "role": "hat",
+      "path": "hats/hat_metal.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "hat",
+        "metal",
+        "fm"
+      ]
+    },
+    {
+      "name": "hat_open",
+      "role": "hat",
+      "path": "hats/hat_open.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "hat",
+        "open",
+        "noise"
+      ]
+    },
+    {
+      "name": "ride_pressure",
+      "role": "hat",
+      "path": "hats/ride_pressure.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "ride",
+        "pressure",
+        "metal"
+      ]
+    },
+    {
+      "name": "clap_dry",
+      "role": "clap",
+      "path": "snares-claps/clap_dry.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "clap",
+        "dry",
+        "snap"
+      ]
+    },
+    {
+      "name": "clap_industrial",
+      "role": "clap",
+      "path": "snares-claps/clap_industrial.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "clap",
+        "industrial",
+        "noise"
+      ]
+    },
+    {
+      "name": "rim_short",
+      "role": "rim",
+      "path": "snares-claps/rim_short.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "rim",
+        "short",
+        "click"
+      ]
+    },
+    {
+      "name": "snare_snap",
+      "role": "snare",
+      "path": "snares-claps/snare_snap.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "snare",
+        "snap",
+        "noise"
+      ]
+    },
+    {
+      "name": "metal_hit",
+      "role": "percussion",
+      "path": "percussion/metal_hit.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "metal",
+        "hit",
+        "industrial"
+      ]
+    },
+    {
+      "name": "machine_tick",
+      "role": "percussion",
+      "path": "percussion/machine_tick.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "machine",
+        "tick",
+        "clock"
+      ]
+    },
+    {
+      "name": "noise_shot",
+      "role": "percussion",
+      "path": "percussion/noise_shot.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "noise",
+        "shot",
+        "transient"
+      ]
+    },
+    {
+      "name": "sync_accent",
+      "role": "percussion",
+      "path": "percussion/sync_accent.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "sync",
+        "accent",
+        "zap"
+      ]
+    },
+    {
+      "name": "stab_minor",
+      "role": "synth",
+      "path": "synths/stab_minor.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "stab",
+        "minor",
+        "chord"
+      ]
+    },
+    {
+      "name": "stab_dark",
+      "role": "synth",
+      "path": "synths/stab_dark.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "stab",
+        "dark",
+        "detuned"
+      ]
+    },
+    {
+      "name": "stab_filtered",
+      "role": "synth",
+      "path": "synths/stab_filtered.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "stab",
+        "filtered",
+        "chord"
+      ]
+    },
+    {
+      "name": "alarm_bell",
+      "role": "synth",
+      "path": "synths/alarm_bell.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "alarm",
+        "bell",
+        "fm"
+      ]
+    },
+    {
+      "name": "fx_riser",
+      "role": "fx",
+      "path": "fx/fx_riser.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "fx",
+        "riser",
+        "noise"
+      ]
+    },
+    {
+      "name": "fx_impact",
+      "role": "fx",
+      "path": "fx/fx_impact.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "fx",
+        "impact",
+        "low"
+      ]
+    },
+    {
+      "name": "fx_noise_sweep",
+      "role": "fx",
+      "path": "fx/fx_noise_sweep.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "fx",
+        "noise",
+        "sweep"
+      ]
+    },
+    {
+      "name": "fx_room_hit",
+      "role": "fx",
+      "path": "fx/fx_room_hit.wav",
+      "license": "Project-owned generated audio; redistributable with this application.",
+      "tags": [
+        "fx",
+        "room",
+        "hit"
+      ]
+    }
+  ]
+}
