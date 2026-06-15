@@ -110,35 +110,37 @@ describe('RuleBasedDetroitGenerator', () => {
 });
 
 describe('TemplateVariantGenerator', () => {
-  it('loads a known template and preserves the generator contract', async () => {
+  it('loads Dry Machine Pressure and preserves the generator contract', async () => {
     const generator = new TemplateVariantGenerator();
     const piece = await generator.generate({
-      seed: 'bell',
+      seed: 'dry',
       bpm: 144,
       visualMode: 'signal-organism',
       intensity: 0.6,
-      templateId: 'bell-pressure-protocol',
+      templateId: 'dry-machine-pressure',
     });
 
-    expect(piece.title).toContain('Bell Pressure Protocol');
+    expect(piece.title).toContain('Dry Machine Pressure');
     expect(piece.durationSeconds).toBe(45);
-    expect(piece.strudelCode).toContain('Bell Pressure Protocol');
+    expect(piece.strudelCode).toContain('Dry Machine Pressure');
+    expect(piece.strudelCode).toContain("samples('/samples/techno-kit/strudel.json')");
+    expect(piece.strudelCode).not.toContain('github:tidalcycles/dirt-samples');
   });
 
-  it('ships hard electro-techno templates as the curated starting points', async () => {
+  it('loads Black Room Rumble as a hard built-in-kit starting point', async () => {
     const generator = new TemplateVariantGenerator();
     const piece = await generator.generate({
-      seed: 'slam',
+      seed: 'rumble',
       bpm: 144,
       visualMode: 'thermal-fluid',
       intensity: 0.85,
-      templateId: 'electro-slam-vector',
+      templateId: 'black-room-rumble',
     });
 
-    expect(piece.title).toContain('Electro Slam Vector');
+    expect(piece.title).toContain('Black Room Rumble');
     expect(piece.bpm).toBe(144);
-    expect(piece.strudelCode).toContain('style: high-pressure electro-techno');
-    expect(piece.strudelCode).toContain('RobotBass');
+    expect(piece.strudelCode).toContain('style: Detroit 909 pressure + industrial club weight');
+    expect(piece.strudelCode).toContain('Rumble');
     expect(piece.strudelCode).toContain('Fracture');
     expect(piece.strudelCode).toContain('hard return');
   });
