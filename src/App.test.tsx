@@ -72,7 +72,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Generate' }));
 
     expect((screen.getByLabelText('Strudel code') as HTMLTextAreaElement).value).toContain(
-      'style: high-pressure electro-techno',
+      "samples('/samples/techno-kit/strudel.json')",
     );
   });
 
