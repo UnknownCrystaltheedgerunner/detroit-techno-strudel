@@ -1,3 +1,4 @@
+import { TECHNO_KIT_SAMPLE_MAP_PATH, TECHNO_KIT_SAMPLES } from './technoKit';
 import type { GeneratedPiece, GenerationInput, MusicGenerator } from '../types/music';
 
 export interface AIRewriteResult {
@@ -17,13 +18,28 @@ export interface DirectModelRewriteSettings {
   model: string;
 }
 
+function includesAnySample(code: string, samples: readonly string[]) {
+  return samples.some((sample) => code.includes(sample));
+}
+
 function isUsableStrudelRewrite(code: string) {
   return (
     code.includes('arrangement: 45s') &&
-    code.includes('style: high-pressure electro-techno') &&
+    code.includes('style: Detroit 909 pressure + industrial club weight') &&
+    code.includes(`samples('${TECHNO_KIT_SAMPLE_MAP_PATH}')`) &&
+    !code.includes('github:tidalcycles/dirt-samples') &&
     code.includes('setcps') &&
     code.includes('stack(') &&
-    code.includes('RobotBass')
+    code.includes('Engine') &&
+    code.includes('Rumble') &&
+    code.includes('Pressure') &&
+    code.includes('Fracture') &&
+    code.includes('Stabs') &&
+    includesAnySample(code, TECHNO_KIT_SAMPLES.kicks) &&
+    includesAnySample(code, TECHNO_KIT_SAMPLES.rumbles) &&
+    includesAnySample(code, TECHNO_KIT_SAMPLES.hats) &&
+    includesAnySample(code, [...TECHNO_KIT_SAMPLES.snaresClaps, ...TECHNO_KIT_SAMPLES.percussion]) &&
+    includesAnySample(code, TECHNO_KIT_SAMPLES.stabs)
   );
 }
 
@@ -74,7 +90,7 @@ export function createEndpointRewriteClient(endpoint?: string): AIRewriteClient 
           piece,
           input,
           brief:
-            'Rewrite this Strudel code as a Jeff Mills-inspired high-pressure electro-techno 45 second sketch. Preserve arrangement: 45s, setcps, stack(), RobotBass, Fracture, Engine, and Thermal Fluid visual intent.',
+            `Rewrite this Strudel code as a Detroit 909 pressure + industrial club weight 45 second sketch. Preserve arrangement: 45s, setcps, stack(), samples('${TECHNO_KIT_SAMPLE_MAP_PATH}'), Engine, Rumble, Pressure, Fracture, Stabs, FX, and Thermal Fluid visual intent. Do not use github:tidalcycles/dirt-samples or default Dirt sample names.`,
         }),
       });
 
@@ -131,7 +147,7 @@ export function createDirectModelRewriteClient(settings: DirectModelRewriteSetti
               role: 'user',
               content: JSON.stringify({
                 brief:
-                  'Rewrite this Strudel code as a Jeff Mills-inspired high-pressure electro-techno 45 second sketch. Preserve arrangement: 45s, style: high-pressure electro-techno, setcps, stack(), RobotBass, Fracture, Engine, and Thermal Fluid visual intent. Keep the result playable in Strudel.',
+                  `Rewrite this Strudel code as a Detroit 909 pressure + industrial club weight 45 second sketch. Preserve arrangement: 45s, style: Detroit 909 pressure + industrial club weight, setcps, stack(), samples('${TECHNO_KIT_SAMPLE_MAP_PATH}'), Engine, Rumble, Pressure, Fracture, Stabs, FX, and Thermal Fluid visual intent. Keep the result playable in Strudel. Do not use github:tidalcycles/dirt-samples or default Dirt sample names.`,
                 input,
                 piece,
               }),

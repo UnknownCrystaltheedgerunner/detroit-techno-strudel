@@ -22,7 +22,7 @@ The app posts:
     "visualMode": "thermal-fluid",
     "intensity": 0.9
   },
-  "brief": "Rewrite this Strudel code as a Jeff Mills-inspired high-pressure electro-techno 45 second sketch..."
+  "brief": "Rewrite this Strudel code as a Detroit 909 pressure + industrial club weight 45 second sketch..."
 }
 ```
 
@@ -31,7 +31,7 @@ The endpoint must return:
 ```json
 {
   "title": "API Slam Revision",
-  "strudelCode": "// API Slam Revision - arrangement: 45s\n// style: high-pressure electro-techno\nsetcps(144/60/4)\nstack(...)",
+  "strudelCode": "// API Slam Revision - arrangement: 45s\n// style: Detroit 909 pressure + industrial club weight\nsetcps(144/60/4)\nsamples('/samples/techno-kit/strudel.json')\nstack(...)",
   "notes": ["tightened fracture grid"],
   "riskLevel": "safe"
 }
@@ -40,9 +40,15 @@ The endpoint must return:
 The frontend accepts the rewrite only if the returned code includes:
 
 - `arrangement: 45s`
-- `style: high-pressure electro-techno`
+- `style: Detroit 909 pressure + industrial club weight`
+- `samples('/samples/techno-kit/strudel.json')`
 - `setcps`
 - `stack(`
-- `RobotBass`
+- `Engine`
+- `Rumble`
+- `Pressure`
+- `Fracture`
+
+The frontend rejects rewrites that depend on `github:tidalcycles/dirt-samples`. Use the built-in sample names from `public/samples/techno-kit/strudel.json`, such as `kick_hard`, `rumble_c`, `hat_metal`, `rim_short`, and `stab_dark`.
 
 If the endpoint is missing, fails, or returns invalid code, the app keeps the local generated piece.
