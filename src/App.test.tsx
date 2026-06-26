@@ -51,16 +51,18 @@ describe('App', () => {
     vi.restoreAllMocks();
   });
 
-  it('generates code and switches visual modes', async () => {
+  it('generates code and keeps the Thermal Fluid visual mode', async () => {
     const user = userEvent.setup();
 
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: 'Generate' }));
     expect((screen.getByLabelText('Strudel code') as HTMLTextAreaElement).value).toContain('arrangement: 45s');
-
-    await user.selectOptions(screen.getByLabelText('Visual mode'), 'signal-organism');
-    expect(screen.getByLabelText('Signal Organism visual stage')).toBeInTheDocument();
+    expect(screen.getByLabelText('Thermal Fluid visual stage')).toBeInTheDocument();
+    expect(screen.getByLabelText('Visual mode')).toHaveDisplayValue('Thermal Fluid');
+    expect(
+      Array.from((screen.getByLabelText('Visual mode') as HTMLSelectElement).options).map((option) => option.value),
+    ).toEqual(['thermal-fluid']);
   });
 
   it('offers AI rewrite mode with local fallback generation', async () => {

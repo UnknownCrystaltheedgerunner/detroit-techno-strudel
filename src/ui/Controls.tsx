@@ -52,8 +52,6 @@ export function Controls({
         Visual mode
         <select value={visualMode} onChange={(event) => onVisualModeChange(event.target.value as VisualModeId)}>
           <option value="thermal-fluid">Thermal Fluid</option>
-          <option value="assembly-ghost">Assembly Ghost</option>
-          <option value="signal-organism">Signal Organism</option>
         </select>
       </label>
 

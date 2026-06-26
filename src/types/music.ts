@@ -1,6 +1,6 @@
 import type { HTMLAttributes, Ref } from 'react';
 
-export type VisualModeId = 'thermal-fluid' | 'assembly-ghost' | 'signal-organism';
+export type VisualModeId = 'thermal-fluid';
 
 export type MusicMode = 'generate' | 'template' | 'ai';
 

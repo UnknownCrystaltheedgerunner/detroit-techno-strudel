@@ -76,7 +76,7 @@ describe('RuleBasedDetroitGenerator', () => {
 
   it('returns independent section objects for generated pieces', async () => {
     const generator = new RuleBasedDetroitGenerator();
-    const input = { seed: 'section-isolation', bpm: 136, visualMode: 'assembly-ghost' as const, intensity: 0.7 };
+    const input = { seed: 'section-isolation', bpm: 136, visualMode: 'thermal-fluid' as const, intensity: 0.7 };
 
     const first = await generator.generate(input);
     const second = await generator.generate({ ...input, seed: 'section-isolation-2' });
@@ -128,7 +128,7 @@ describe('TemplateVariantGenerator', () => {
     const piece = await generator.generate({
       seed: 'dry',
       bpm: 144,
-      visualMode: 'signal-organism',
+      visualMode: 'thermal-fluid',
       intensity: 0.6,
       templateId: 'dry-machine-pressure',
     });

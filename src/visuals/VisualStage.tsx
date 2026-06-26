@@ -12,8 +12,6 @@ interface VisualStageProps {
 
 const labels: Record<VisualModeId, string> = {
   'thermal-fluid': 'Thermal Fluid',
-  'assembly-ghost': 'Assembly Ghost',
-  'signal-organism': 'Signal Organism',
 };
 
 function getHintPulse(time: number, visualHints: VisualHint[]) {
