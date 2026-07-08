@@ -6,26 +6,31 @@ Create a new standalone visual product called Lava Room: a full-screen digital l
 
 ## Product Shape
 
-Lava Room is a pure visual experience. The first screen is the product: an animated full-viewport lava lamp with slow rising wax forms, soft fusion between blobs, glassy depth, white-hot inner highlights, and a dark ambient room around it.
+Lava Room is a pure visual experience. The first screen is the product: an animated full-viewport cylindrical lava lamp with slow rising wax forms, soft fusion between blobs, glassy depth, white-hot inner highlights, and a dark ambient room around it.
 
 The page should feel like a controllable ambient object rather than a landing page. It should not include music generation, Strudel controls, AI rewrite settings, or explanatory marketing sections.
 
+The first version uses only a cylindrical lamp body. Other vessel shapes are explicitly future work.
+
 ## Visual Direction
 
-Use the existing Thermal Fluid mode only as a reference for mood:
+Use the existing `thermal-fluid` shader as the primary visual reference for the lava effect:
 
 - Deep near-black field.
-- Hot molten cores.
-- Teal or cool shadow contrast.
+- Hot molten cores that push from ember into white-hot highlights.
+- Teal or cool shadow contrast around the hot areas.
 - Blooming transitions between cold, warm, and white-hot zones.
-- Slow organic motion.
+- Slow organic motion built from layered fluid-like fields.
+- Heat pressure that feels dense and liquid instead of bubbly or cartoon-like.
 
 The new implementation should have its own composition:
 
-- A central vertical glass lamp silhouette or vessel area.
-- Wax-like metaball forms that drift upward and merge.
-- A subtle glass rim, internal haze, and base glow.
+- A central vertical cylindrical glass lamp body.
+- Wax-like thermal-fluid forms that drift upward and merge inside the cylinder.
+- A subtle cylindrical glass rim, internal haze, and base glow.
 - Controls that sit quietly over the scene without becoming the main subject.
+
+The visual effect should be clearly inspired by the current project's Thermal Fluid look, but the shader code and scene composition must be rewritten for Lava Room rather than copied.
 
 ## Interaction
 
@@ -98,4 +103,5 @@ Manual checks:
 - Adding audio reactivity.
 - Adding user accounts, saving, sharing, or export.
 - Copying the existing thermal-fluid shader code.
+- Shipping non-cylindrical lamp bodies in the first version.
 - Building a marketing landing page.
