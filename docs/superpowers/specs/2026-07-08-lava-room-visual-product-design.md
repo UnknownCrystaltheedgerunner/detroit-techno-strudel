@@ -23,6 +23,8 @@ Use the existing `thermal-fluid` shader as the primary visual reference for the 
 - Slow organic motion built from layered fluid-like fields.
 - Heat pressure that feels dense and liquid instead of bubbly or cartoon-like.
 
+Color is deliberately constrained. Each color combination may contain only two user-facing colors. The default combination is the `thermal-fluid` reference pairing: molten red and cyan-green. White-hot highlights, black glass, haze, and alpha falloff may be derived rendering tones, but they are not exposed as separate palette colors.
+
 The new implementation should have its own composition:
 
 - A central vertical cylindrical glass lamp body.
@@ -38,7 +40,7 @@ The default experience should run immediately on load.
 
 Controls:
 
-- Theme: choose between a small set of color palettes.
+- Color pair: choose between a small set of two-color combinations.
 - Speed: adjust animation speed.
 - Viscosity: adjust blob softness and merging behavior.
 - Glow: adjust bloom intensity.
@@ -56,7 +58,7 @@ Expected code boundaries:
 - `src/lava/LavaRoom.tsx`: top-level product experience and control state.
 - `src/lava/LavaLampStage.tsx`: Three.js mount, renderer lifecycle, uniforms, resize handling.
 - `src/lava/lavaShaders.ts`: new shader source for the lamp effect.
-- `src/lava/lavaPalettes.ts`: typed palette/control presets.
+- `src/lava/lavaPalettes.ts`: typed two-color palette/control presets, with molten red and cyan-green as the default.
 - `src/lava/LavaRoom.test.tsx`: UI smoke coverage.
 - `src/lava/lavaShaders.test.ts`: guardrails for shader source and palette coverage.
 
@@ -87,7 +89,9 @@ Automated checks:
 - Main controls render with expected labels and update state.
 - Randomize keeps values inside valid ranges.
 - Shader source exports a lava-room fragment shader distinct from the existing thermal-fluid shader.
-- Palette definitions include all themes exposed by the UI.
+- Palette definitions include all color pairs exposed by the UI.
+- Every palette definition contains exactly two user-facing colors.
+- The default palette is molten red and cyan-green, matching the `thermal-fluid` visual reference.
 
 Manual checks:
 
