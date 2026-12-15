@@ -1,6 +1,6 @@
 {
   "id": "built-in-techno-kit-v1",
-  "license": "Project-owned generated audio; redistributable with this application.",
+  "license": "Project-owned generated audio; redistributable with this application. Includes selected FreePats CC0 samples.",
   "sampleRate": 44100,
   "samples": [
     {
@@ -309,6 +309,153 @@
         "fx",
         "room",
         "hit"
+      ]
+    },
+    {
+      "name": "fp_kick_04",
+      "role": "kick",
+      "path": "freepats/percussion/Kick04.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "kick",
+        "electronic"
+      ]
+    },
+    {
+      "name": "fp_kick_06",
+      "role": "kick",
+      "path": "freepats/percussion/Kick06.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "kick",
+        "electronic"
+      ]
+    },
+    {
+      "name": "fp_clap_01",
+      "role": "clap",
+      "path": "freepats/percussion/Clap01.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "clap",
+        "electronic"
+      ]
+    },
+    {
+      "name": "fp_closed_hat_01",
+      "role": "hat",
+      "path": "freepats/percussion/ClosedHiHat01-01.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "hat",
+        "closed"
+      ]
+    },
+    {
+      "name": "fp_closed_hat_02",
+      "role": "hat",
+      "path": "freepats/percussion/ClosedHiHat02-01.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "hat",
+        "closed"
+      ]
+    },
+    {
+      "name": "fp_open_hat_02",
+      "role": "hat",
+      "path": "freepats/percussion/OpenHiHat02-01.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "hat",
+        "open"
+      ]
+    },
+    {
+      "name": "fp_snare_09",
+      "role": "snare",
+      "path": "freepats/percussion/Snare09.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "snare",
+        "electronic"
+      ]
+    },
+    {
+      "name": "fp_shaker_04",
+      "role": "percussion",
+      "path": "freepats/percussion/Shaker04.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "shaker",
+        "groove"
+      ]
+    },
+    {
+      "name": "fp_claves_01",
+      "role": "percussion",
+      "path": "freepats/percussion/Claves01.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "clave",
+        "accent"
+      ]
+    },
+    {
+      "name": "fp_square_c4",
+      "role": "melody",
+      "path": "freepats/synth-square/C4.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "square",
+        "lead",
+        "c4"
+      ]
+    },
+    {
+      "name": "fp_square_e4",
+      "role": "melody",
+      "path": "freepats/synth-square/E4.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "square",
+        "lead",
+        "e4"
+      ]
+    },
+    {
+      "name": "fp_square_gsharp4",
+      "role": "melody",
+      "path": "freepats/synth-square/Gsharp4.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "square",
+        "lead",
+        "gsharp4"
+      ]
+    },
+    {
+      "name": "fp_square_c5",
+      "role": "melody",
+      "path": "freepats/synth-square/C5.wav",
+      "license": "CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.",
+      "tags": [
+        "freepats",
+        "square",
+        "lead",
+        "c5"
       ]
     }
   ]

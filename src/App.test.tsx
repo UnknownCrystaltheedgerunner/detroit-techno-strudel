@@ -2,10 +2,32 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { ProductRoot } from './ProductRoot';
 
 vi.mock('@strudel/repl', () => ({}));
 
 vi.mock('three', () => {
+  class Color {
+    constructor(public value: string) {}
+
+    set(value: string) {
+      this.value = value;
+    }
+  }
+
+  class Vector2 {
+    constructor(
+      public x: number,
+      public y: number,
+    ) {}
+
+    copy(vector: Vector2) {
+      this.x = vector.x;
+      this.y = vector.y;
+      return this;
+    }
+  }
+
   class WebGLRenderer {
     domElement = document.createElement('canvas');
 
@@ -32,6 +54,8 @@ vi.mock('three', () => {
   class Mesh {}
 
   return {
+    Color,
+    Vector2,
     WebGLRenderer,
     Scene,
     OrthographicCamera,
@@ -48,6 +72,7 @@ describe('App', () => {
   });
 
   afterEach(() => {
+    window.history.replaceState({}, '', '/');
     vi.restoreAllMocks();
   });
 
@@ -172,5 +197,15 @@ describe('App', () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(consolePanel).toHaveClass('open');
+  });
+
+  it('renders Lava Room for the lava-room product URL', () => {
+    window.history.replaceState({}, '', '/?product=lava-room');
+
+    render(<ProductRoot />);
+
+    expect(screen.getByRole('heading', { name: 'Lava Room' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Cylindrical lava lamp visual stage')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Strudel code')).not.toBeInTheDocument();
   });
 });

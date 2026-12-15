@@ -1,10 +1,11 @@
 import { Play, Square, Wand2 } from 'lucide-react';
 import { TEMPLATES } from '../music/templates';
-import type { MusicMode, VisualModeId } from '../types/music';
+import type { MusicMode, TechnoStyleId, VisualModeId } from '../types/music';
 
 interface ControlsProps {
   visualMode: VisualModeId;
   musicMode: MusicMode;
+  technoStyle: TechnoStyleId;
   templateId: string;
   aiApiUrl: string;
   aiApiKey: string;
@@ -13,6 +14,7 @@ interface ControlsProps {
   isPlaying: boolean;
   onVisualModeChange: (mode: VisualModeId) => void;
   onMusicModeChange: (mode: MusicMode) => void;
+  onTechnoStyleChange: (style: TechnoStyleId) => void;
   onTemplateChange: (id: string) => void;
   onAiApiUrlChange: (url: string) => void;
   onAiApiKeyChange: (key: string) => void;
@@ -25,6 +27,7 @@ interface ControlsProps {
 export function Controls({
   visualMode,
   musicMode,
+  technoStyle,
   templateId,
   aiApiUrl,
   aiApiKey,
@@ -33,6 +36,7 @@ export function Controls({
   isPlaying,
   onVisualModeChange,
   onMusicModeChange,
+  onTechnoStyleChange,
   onTemplateChange,
   onAiApiUrlChange,
   onAiApiKeyChange,
@@ -64,20 +68,30 @@ export function Controls({
         </select>
       </label>
 
-      <label>
-        Template
-        <select
-          value={templateId}
-          disabled={musicMode !== 'template'}
-          onChange={(event) => onTemplateChange(event.target.value)}
-        >
-          {TEMPLATES.map((template) => (
-            <option key={template.id} value={template.id}>
-              {template.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {musicMode === 'template' ? (
+        <label>
+          Template
+          <select value={templateId} onChange={(event) => onTemplateChange(event.target.value)}>
+            {TEMPLATES.map((template) => (
+              <option key={template.id} value={template.id}>
+                {template.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <label>
+          Techno style
+          <select
+            value={technoStyle}
+            onChange={(event) => onTechnoStyleChange(event.target.value as TechnoStyleId)}
+          >
+            <option value="detroit-acid">Detroit 909 / Acid 303</option>
+            <option value="berlin-rumble">Berlin Hard Techno (Rumble)</option>
+            <option value="hypnotic-minimal">Hypnotic / Minimal Techno</option>
+          </select>
+        </label>
+      )}
 
       {musicMode === 'ai' ? (
         <div className="ai-api-settings" aria-label="AI rewrite settings">

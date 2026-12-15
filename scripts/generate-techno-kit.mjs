@@ -38,6 +38,101 @@ const kit = [
   { name: 'fx_room_hit', role: 'fx', dir: 'fx', duration: 1.1, tags: ['fx', 'room', 'hit'] },
 ];
 
+const freepatsLicense = 'CC0 1.0 Universal; source: FreePats SynthesizerPercussion 2022-07-18 and SynthSquare 2020-05-12.';
+const importedKit = [
+  {
+    name: 'fp_kick_04',
+    role: 'kick',
+    path: 'freepats/percussion/Kick04.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/Kick04.wav',
+    tags: ['freepats', 'kick', 'electronic'],
+  },
+  {
+    name: 'fp_kick_06',
+    role: 'kick',
+    path: 'freepats/percussion/Kick06.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/Kick06.wav',
+    tags: ['freepats', 'kick', 'electronic'],
+  },
+  {
+    name: 'fp_clap_01',
+    role: 'clap',
+    path: 'freepats/percussion/Clap01.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/Clap01.wav',
+    tags: ['freepats', 'clap', 'electronic'],
+  },
+  {
+    name: 'fp_closed_hat_01',
+    role: 'hat',
+    path: 'freepats/percussion/ClosedHiHat01-01.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/ClosedHiHat01-01.wav',
+    tags: ['freepats', 'hat', 'closed'],
+  },
+  {
+    name: 'fp_closed_hat_02',
+    role: 'hat',
+    path: 'freepats/percussion/ClosedHiHat02-01.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/ClosedHiHat02-01.wav',
+    tags: ['freepats', 'hat', 'closed'],
+  },
+  {
+    name: 'fp_open_hat_02',
+    role: 'hat',
+    path: 'freepats/percussion/OpenHiHat02-01.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/OpenHiHat02-01.wav',
+    tags: ['freepats', 'hat', 'open'],
+  },
+  {
+    name: 'fp_snare_09',
+    role: 'snare',
+    path: 'freepats/percussion/Snare09.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/Snare09.wav',
+    tags: ['freepats', 'snare', 'electronic'],
+  },
+  {
+    name: 'fp_shaker_04',
+    role: 'percussion',
+    path: 'freepats/percussion/Shaker04.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/Shaker04.wav',
+    tags: ['freepats', 'shaker', 'groove'],
+  },
+  {
+    name: 'fp_claves_01',
+    role: 'percussion',
+    path: 'freepats/percussion/Claves01.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthesizerPercussion-SFZ-20220718/samples/Claves01.wav',
+    tags: ['freepats', 'clave', 'accent'],
+  },
+  {
+    name: 'fp_square_c4',
+    role: 'melody',
+    path: 'freepats/synth-square/C4.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthSquare SFZ+WAV-20200512/samples/C4.wav',
+    tags: ['freepats', 'square', 'lead', 'c4'],
+  },
+  {
+    name: 'fp_square_e4',
+    role: 'melody',
+    path: 'freepats/synth-square/E4.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthSquare SFZ+WAV-20200512/samples/E4.wav',
+    tags: ['freepats', 'square', 'lead', 'e4'],
+  },
+  {
+    name: 'fp_square_gsharp4',
+    role: 'melody',
+    path: 'freepats/synth-square/Gsharp4.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthSquare SFZ+WAV-20200512/samples/G#4.wav',
+    tags: ['freepats', 'square', 'lead', 'gsharp4'],
+  },
+  {
+    name: 'fp_square_c5',
+    role: 'melody',
+    path: 'freepats/synth-square/C5.wav',
+    sourcePath: 'external-samples/freepats/extracted/SynthSquare SFZ+WAV-20200512/samples/C5.wav',
+    tags: ['freepats', 'square', 'lead', 'c5'],
+  },
+];
+
 const midi = (note) => 440 * 2 ** ((note - 69) / 12);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const env = (t, attack, decay, sustain = 0, release = 0, duration = 1) => {
@@ -54,124 +149,326 @@ const hashNoise = (i, seed) => {
   return ((x >>> 0) / 2147483648) - 1;
 };
 const sine = (phase) => Math.sin(phase * Math.PI * 2);
-const tri = (phase) => 1 - 4 * Math.abs(Math.round(phase - 0.25) - (phase - 0.25));
 const saw = (phase) => 2 * (phase - Math.floor(phase + 0.5));
+const square = (phase) => (sine(phase) >= 0 ? 1 : -1);
 const shape = (x, amount) => Math.tanh(x * amount) / Math.tanh(amount);
+
+function biquadCoeffs(type, freq, q) {
+  const f = clamp(freq, 20, sampleRate * 0.45);
+  const w0 = (2 * Math.PI * f) / sampleRate;
+  const cos = Math.cos(w0);
+  const sin = Math.sin(w0);
+  const alpha = sin / (2 * Math.max(0.1, q));
+  let b0 = 1;
+  let b1 = 0;
+  let b2 = 0;
+  const a0 = 1 + alpha;
+  const a1 = -2 * cos;
+  const a2 = 1 - alpha;
+  if (type === 'lp') {
+    b0 = (1 - cos) / 2;
+    b1 = 1 - cos;
+    b2 = (1 - cos) / 2;
+  } else if (type === 'hp') {
+    b0 = (1 + cos) / 2;
+    b1 = -(1 + cos);
+    b2 = (1 + cos) / 2;
+  } else if (type === 'bp') {
+    b0 = alpha;
+    b1 = 0;
+    b2 = -alpha;
+  }
+  return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
+}
+
+function applyBiquad(data, type, freq, q = 0.707) {
+  const { b0, b1, b2, a1, a2 } = biquadCoeffs(type, freq, q);
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const x0 = data[i];
+    const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x0;
+    y2 = y1;
+    y1 = y0;
+    data[i] = y0;
+  }
+}
+
+function applySweptLowpass(data, startFreq, endFreq, decaySec, q = 2.2) {
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    const freq = endFreq + (startFreq - endFreq) * Math.exp(-t / decaySec);
+    const { b0, b1, b2, a1, a2 } = biquadCoeffs('lp', freq, q);
+    const x0 = data[i];
+    const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x0;
+    y2 = y1;
+    y1 = y0;
+    data[i] = y0;
+  }
+}
+
+function applySimpleReverb(data, mix, decay) {
+  const taps = [0.013, 0.021, 0.034, 0.052, 0.079, 0.113].map((sec) => Math.round(sec * sampleRate));
+  const wet = new Float32Array(data.length);
+  for (let i = 0; i < data.length; i += 1) {
+    let sum = 0;
+    for (let k = 0; k < taps.length; k += 1) {
+      const idx = i - taps[k];
+      if (idx >= 0) {
+        const gain = Math.pow(decay, k + 1) * (k % 2 === 0 ? 1 : -0.85);
+        sum += (data[idx] + wet[idx] * 0.45) * gain;
+      }
+    }
+    wet[i] = sum / taps.length;
+  }
+  for (let i = 0; i < data.length; i += 1) {
+    data[i] = data[i] * (1 - mix) + wet[i] * mix;
+  }
+}
 
 function render(spec) {
   const frames = Math.max(1, Math.round(spec.duration * sampleRate));
   const data = new Float32Array(frames);
   const seed = [...spec.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-  for (let i = 0; i < frames; i += 1) {
-    const t = i / sampleRate;
-    data[i] = sampleValue(spec, t, i, seed);
-  }
-  normalize(data, 0.92);
-  return data;
-}
-
-function sampleValue(spec, t, i, seed) {
   switch (spec.role) {
     case 'kick':
-      return kick(spec.name, t, i, seed, spec.duration);
+      renderKick(spec.name, data, seed, spec.duration);
+      break;
     case 'bass':
-      return bass(spec.name, t, i, seed, spec.duration);
+      renderRumble(spec.name, data, seed, spec.duration);
+      break;
     case 'hat':
-      return hat(spec.name, t, i, seed, spec.duration);
+      renderHat(spec.name, data, seed, spec.duration);
+      break;
     case 'clap':
     case 'rim':
     case 'snare':
-      return snareClap(spec.name, t, i, seed, spec.duration);
+      renderSnareClap(spec.name, data, seed, spec.duration);
+      break;
     case 'percussion':
-      return percussion(spec.name, t, i, seed, spec.duration);
+      renderPercussion(spec.name, data, seed, spec.duration);
+      break;
     case 'synth':
-      return synth(spec.name, t, i, seed, spec.duration);
+      renderSynth(spec.name, data, seed, spec.duration);
+      break;
     case 'fx':
-      return fx(spec.name, t, i, seed, spec.duration);
+      renderFx(spec.name, data, seed, spec.duration);
+      break;
     default:
-      return 0;
+      break;
+  }
+  // Remove DC offset and add gentle 2ms fade-out to avoid clicks
+  let mean = 0;
+  for (let i = 0; i < frames; i += 1) mean += data[i];
+  mean /= frames;
+  const fadeSamples = Math.min(frames, Math.round(0.003 * sampleRate));
+  for (let i = 0; i < frames; i += 1) {
+    data[i] -= mean;
+    if (i >= frames - fadeSamples) {
+      data[i] *= (frames - 1 - i) / fadeSamples;
+    }
+  }
+  normalize(data, 0.94);
+  return data;
+}
+
+function renderKick(name, data, seed, duration) {
+  const base = name === 'kick_short' ? 50 : name === 'kick_distorted' ? 46 : 48;
+  const startBoost = name === 'kick_hard' ? 195 : name === 'kick_distorted' ? 230 : name === 'kick_short' ? 155 : 165;
+  const pitchTau = name === 'kick_short' ? 0.024 : 0.032;
+  const bodyDecay = name === 'kick_short' ? 0.13 : name === 'kick_distorted' ? 0.27 : 0.21;
+  const drive = name === 'kick_distorted' ? 4.4 : name === 'kick_hard' ? 2.6 : name === 'kick_short' ? 1.5 : 1.9;
+  let phase = 0;
+  let clickPhase = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    const freq = base + startBoost * Math.exp(-t / pitchTau) + 18 * Math.exp(-t / 0.12);
+    phase += freq / sampleRate;
+    clickPhase += (1800 + 2400 * Math.exp(-t / 0.004)) / sampleRate;
+    const body = sine(phase) * env(t, 0.0012, bodyDecay, 0, 0.035, duration);
+    const click = (sine(clickPhase) * 0.45 + hashNoise(i, seed) * 0.55) * Math.exp(-t / 0.0045) * (name === 'kick_hard' ? 0.42 : 0.3);
+    const raw = body + click;
+    data[i] = shape(raw, drive) * env(t, 0.0008, bodyDecay * 1.15, 0, 0.03, duration);
+  }
+  applyBiquad(data, 'hp', 28, 0.707);
+  if (name === 'kick_distorted') {
+    applyBiquad(data, 'lp', 3400, 0.8);
   }
 }
 
-function kick(name, t, i, seed, duration) {
-  const base = name === 'kick_short' ? 52 : 45;
-  const punch = name === 'kick_hard' ? 132 : name === 'kick_distorted' ? 115 : 90;
-  const sweep = base + punch * Math.exp(-t / 0.035);
-  const body = sine(sweep * t) * env(t, 0.002, name === 'kick_short' ? 0.11 : 0.24);
-  const click = hashNoise(i, seed) * Math.exp(-t / 0.008) * 0.25;
-  const tail = sine((base * 0.5) * t) * Math.exp(-t / 0.42) * 0.18;
-  const mixed = body + click + tail;
-  const driven = name === 'kick_distorted' ? shape(mixed, 4.2) : name === 'kick_hard' ? shape(mixed, 2.2) : mixed;
-  return driven * env(t, 0.001, 0.3, 0, 0.04, duration);
+function renderRumble(name, data, seed, duration) {
+  const root = name === 'rumble_f' ? midi(29) : midi(24);
+  let phase = 0;
+  let subPhase = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    // Kick impulse core that gets diffused into a dark warehouse rumble
+    const impulseFreq = root + 95 * Math.exp(-t / 0.025);
+    phase += impulseFreq / sampleRate;
+    subPhase += (root * (1 + 0.008 * sine(t * 1.2))) / sampleRate;
+    const kickSeed = sine(phase) * Math.exp(-t / 0.16);
+    const subBed = sine(subPhase) * 0.6 + saw(subPhase) * 0.25 + hashNoise(i, seed) * 0.15;
+    // Duck the first 45ms so the rumble pumps behind the main kick
+    const sidechainDuck = name === 'sub_drone' ? env(t, 0.03, 0.9, 0.4, 0.2, duration) : clamp((t - 0.015) / 0.095, 0, 1) * Math.exp(-t / (name === 'rumble_tail' ? 0.65 : 0.48));
+    data[i] = (kickSeed * 0.75 + subBed * 0.65) * sidechainDuck;
+  }
+  applySimpleReverb(data, 0.68, 0.78);
+  for (let i = 0; i < data.length; i += 1) {
+    data[i] = shape(data[i] * 2.2, name === 'sub_drone' ? 1.8 : 3.2);
+  }
+  applyBiquad(data, 'lp', name === 'rumble_tail' ? 145 : 125, 1.1);
+  applyBiquad(data, 'hp', 32, 0.707);
 }
 
-function bass(name, t, i, seed, duration) {
-  const root = name === 'rumble_f' ? midi(29) : name === 'sub_drone' ? midi(24) : midi(24);
-  const drift = 1 + 0.015 * sine(t * 0.7);
-  const wave = sine(root * drift * t) * 0.82 + sine(root * 2.01 * t) * 0.16;
-  const grit = hashNoise(Math.floor(i / 90), seed) * 0.07;
-  const swell = name === 'rumble_tail' ? env(t, 0.08, 0.7, 0.2, 0.35, duration) : env(t, 0.03, 0.85, 0.35, 0.2, duration);
-  return shape((wave + grit) * swell, name === 'sub_drone' ? 1.5 : 2.4);
+function renderHat(name, data, seed, duration) {
+  // Classic 6-oscillator inharmonic TR-808/909 metallic cluster
+  const metalFreqs = [205.3, 304.4, 369.6, 522.7, 540.0, 800.0];
+  const decay = name === 'hat_open' ? 0.24 : name === 'ride_pressure' ? 0.48 : name === 'hat_metal' ? 0.095 : 0.038;
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    let metal = 0;
+    for (let k = 0; k < metalFreqs.length; k += 1) {
+      metal += square(metalFreqs[k] * t * (name === 'ride_pressure' ? 1.35 : 1.0));
+    }
+    metal /= metalFreqs.length;
+    const n = hashNoise(i, seed);
+    const body = name === 'hat_metal' || name === 'ride_pressure' ? metal * 0.68 + n * 0.32 : n * 0.72 + metal * 0.28;
+    data[i] = body * env(t, 0.001, decay, 0, 0.02, duration);
+  }
+  applyBiquad(data, 'hp', name === 'ride_pressure' ? 4200 : 6800, 0.9);
+  if (name === 'hat_metal') {
+    applyBiquad(data, 'bp', 8200, 1.8);
+  }
 }
 
-function hat(name, t, i, seed, duration) {
-  const n = hashNoise(i, seed);
-  const metallic = sine(3860 * t) * 0.22 + sine(6120 * t) * 0.16 + sine(9320 * t) * 0.09;
-  const decay = name === 'hat_open' ? 0.32 : name === 'ride_pressure' ? 0.6 : name === 'hat_metal' ? 0.12 : 0.045;
-  const pulse = name === 'ride_pressure' ? sine(930 * t) * 0.15 : 0;
-  return (n * 0.78 + metallic + pulse) * env(t, 0.001, decay, 0, 0.03, duration);
-}
-
-function snareClap(name, t, i, seed, duration) {
-  const n = hashNoise(i, seed);
+function renderSnareClap(name, data, seed, duration) {
   if (name === 'rim_short') {
-    return (sine(1600 * t) * 0.55 + sine(720 * t) * 0.28 + n * 0.08) * env(t, 0.001, 0.035, 0, 0.01, duration);
+    let p1 = 0;
+    let p2 = 0;
+    for (let i = 0; i < data.length; i += 1) {
+      const t = i / sampleRate;
+      p1 += (1720 * Math.exp(-t / 0.05) + 460) / sampleRate;
+      p2 += 840 / sampleRate;
+      data[i] = shape((sine(p1) * 0.55 + square(p2) * 0.25 + hashNoise(i, seed) * 0.2) * env(t, 0.0005, 0.022, 0, 0.008, duration), 2.2);
+    }
+    applyBiquad(data, 'bp', 1450, 1.4);
+    return;
   }
-  const body = sine(188 * t) * Math.exp(-t / 0.09) * 0.35;
-  const burstA = Math.exp(-Math.abs(t - 0.012) / 0.008);
-  const burstB = Math.exp(-Math.abs(t - 0.033) / 0.011);
-  const burstC = name.includes('industrial') ? Math.exp(-Math.abs(t - 0.07) / 0.022) : 0;
-  const snap = n * (burstA + burstB * 0.85 + burstC * 0.7);
-  const tone = name === 'snare_snap' ? sine(290 * t) * Math.exp(-t / 0.12) * 0.3 : 0;
-  return shape(body + snap + tone, name.includes('industrial') ? 2.3 : 1.4) * env(t, 0.001, 0.2, 0, 0.04, duration);
+
+  let bodyPhase = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    const n = hashNoise(i, seed);
+    if (name === 'snare_snap') {
+      bodyPhase += (195 + 95 * Math.exp(-t / 0.018)) / sampleRate;
+      const body = sine(bodyPhase) * Math.exp(-t / 0.065) * 0.55;
+      const wires = n * Math.exp(-t / 0.12) * 0.75;
+      data[i] = shape(body + wires, 1.8) * env(t, 0.001, 0.16, 0, 0.025, duration);
+    } else {
+      // Classic 909 multi-tap clap flam
+      const tap1 = Math.exp(-Math.abs(t - 0.001) / 0.005);
+      const tap2 = Math.exp(-Math.abs(t - 0.011) / 0.005);
+      const tap3 = Math.exp(-Math.abs(t - 0.022) / 0.006);
+      const tail = t > 0.026 ? Math.exp(-(t - 0.026) / (name === 'clap_industrial' ? 0.16 : 0.085)) * 0.85 : 0;
+      data[i] = n * (tap1 + tap2 * 0.9 + tap3 * 0.85 + tail);
+    }
+  }
+  if (name === 'clap_dry' || name === 'clap_industrial') {
+    applyBiquad(data, 'bp', name === 'clap_industrial' ? 1250 : 1480, 1.15);
+    if (name === 'clap_industrial') {
+      applySimpleReverb(data, 0.42, 0.72);
+    }
+  } else {
+    applyBiquad(data, 'hp', 140, 0.707);
+  }
 }
 
-function percussion(name, t, i, seed, duration) {
-  const n = hashNoise(i, seed);
-  if (name === 'machine_tick') return (sine(2250 * t) * 0.45 + n * 0.12) * env(t, 0.001, 0.018, 0, 0.006, duration);
-  if (name === 'noise_shot') return n * env(t, 0.001, 0.11, 0, 0.03, duration);
-  if (name === 'sync_accent') return shape((saw((310 + 1800 * Math.exp(-t / 0.03)) * t) + n * 0.12) * env(t, 0.001, 0.07), 2.8);
-  return (sine(410 * t) * 0.42 + sine(710 * t) * 0.25 + sine(1200 * t) * 0.18 + n * 0.18) * env(t, 0.002, 0.32, 0, 0.08, duration);
+function renderPercussion(name, data, seed, duration) {
+  let phase = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    const n = hashNoise(i, seed);
+    if (name === 'machine_tick') {
+      phase += (2400 * Math.exp(-t / 0.008) + 900) / sampleRate;
+      data[i] = (sine(phase) * 0.65 + n * 0.35) * env(t, 0.0005, 0.014, 0, 0.004, duration);
+    } else if (name === 'noise_shot') {
+      data[i] = n * env(t, 0.001, 0.075, 0, 0.02, duration);
+    } else if (name === 'sync_accent') {
+      phase += (180 + 1650 * Math.exp(-t / 0.022)) / sampleRate;
+      data[i] = shape((saw(phase) * 0.75 + n * 0.25) * env(t, 0.001, 0.055, 0, 0.015, duration), 2.6);
+    } else {
+      // Industrial metallic clang (FM inharmonic)
+      const mod = sine(587 * t) * 4.5 * Math.exp(-t / 0.14);
+      data[i] = (sine(412 * t + mod) * 0.55 + sine(1183 * t) * 0.28 + n * 0.17) * env(t, 0.0015, 0.24, 0, 0.06, duration);
+    }
+  }
+  if (name === 'noise_shot') {
+    applyBiquad(data, 'bp', 2800, 1.5);
+  } else if (name === 'metal_hit') {
+    applyBiquad(data, 'hp', 480, 0.8);
+    applySimpleReverb(data, 0.32, 0.68);
+  }
 }
 
-function synth(name, t, i, seed, duration) {
+function renderSynth(name, data, seed, duration) {
   if (name === 'alarm_bell') {
-    return (sine(880 * t) * 0.38 + sine(1327 * t) * 0.24 + sine(2470 * t) * 0.1) * env(t, 0.004, 0.52, 0, 0.2, duration);
+    for (let i = 0; i < data.length; i += 1) {
+      const t = i / sampleRate;
+      const fm = sine(660 * t) * 2.4 * Math.exp(-t / 0.18);
+      data[i] = (sine(880 * t + fm) * 0.55 + sine(1327 * t) * 0.25) * env(t, 0.002, 0.42, 0, 0.15, duration);
+    }
+    applySimpleReverb(data, 0.35, 0.7);
+    return;
   }
-  const notes = name === 'stab_minor' ? [36, 39, 43] : name === 'stab_dark' ? [31, 34, 38] : [36, 39, 43, 46];
-  const chord = notes.reduce((sum, note, idx) => {
-    const freq = midi(note) * (1 + idx * 0.002);
-    return sum + saw(freq * t) * (0.28 / notes.length) + tri(freq * 2 * t) * (0.16 / notes.length);
-  }, 0);
-  const filter = name === 'stab_filtered' ? Math.exp(-t / 0.22) : 1;
-  const air = hashNoise(Math.floor(i / 20), seed) * 0.035;
-  return shape((chord * filter + air) * env(t, 0.003, 0.3, 0, 0.12, duration), name === 'stab_dark' ? 2.1 : 1.5);
+  // Detroit minor 9th / dub techno chord stabs
+  const notes = name === 'stab_minor' ? [48, 51, 55, 58, 62] : name === 'stab_dark' ? [43, 46, 50, 53] : [48, 51, 55, 58];
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    let chord = 0;
+    for (let k = 0; k < notes.length; k += 1) {
+      const f = midi(notes[k]);
+      chord += (saw(f * 0.997 * t) + saw(f * 1.003 * t) + square(f * 0.5 * t) * 0.35) / (notes.length * 2.3);
+    }
+    data[i] = shape(chord * env(t, 0.002, 0.26, 0, 0.1, duration), name === 'stab_dark' ? 2.2 : 1.6);
+  }
+  applySweptLowpass(data, name === 'stab_filtered' ? 2800 : 2100, 260, name === 'stab_filtered' ? 0.16 : 0.11, 2.8);
+  applyBiquad(data, 'hp', 140, 0.707);
+  applySimpleReverb(data, 0.28, 0.65);
 }
 
-function fx(name, t, i, seed, duration) {
-  const n = hashNoise(i, seed);
-  if (name === 'fx_riser') {
-    const sweep = 220 + 2800 * (t / duration) ** 1.7;
-    return (n * 0.35 + sine(sweep * t) * 0.25) * Math.sin((t / duration) * Math.PI / 2);
+function renderFx(name, data, seed, duration) {
+  let phase = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const t = i / sampleRate;
+    const n = hashNoise(i, seed);
+    if (name === 'fx_riser') {
+      const freq = 180 + 2600 * (t / duration) ** 1.8;
+      phase += freq / sampleRate;
+      data[i] = (n * 0.55 + saw(phase) * 0.25) * Math.sin((t / duration) * Math.PI * 0.5);
+    } else if (name === 'fx_impact') {
+      phase += (42 + 165 * Math.exp(-t / 0.045)) / sampleRate;
+      data[i] = shape(sine(phase) * Math.exp(-t / 0.5) + n * Math.exp(-t / 0.18) * 0.35, 3.0);
+    } else if (name === 'fx_noise_sweep') {
+      data[i] = n * Math.sin((t / duration) * Math.PI) * (0.3 + 0.7 * (t / duration));
+    } else {
+      data[i] = (sine(124 * t) * 0.35 + sine(312 * t) * 0.22 + n * 0.3) * env(t, 0.002, 0.4, 0, 0.18, duration);
+    }
   }
-  if (name === 'fx_impact') {
-    return shape(sine((55 + 150 * Math.exp(-t / 0.04)) * t) * Math.exp(-t / 0.55) + n * Math.exp(-t / 0.16) * 0.25, 2.8);
+  if (name === 'fx_noise_sweep' || name === 'fx_riser') {
+    applySweptLowpass(data, 450, 4800, duration * 0.6, 2.4);
+  } else {
+    applySimpleReverb(data, 0.45, 0.76);
   }
-  if (name === 'fx_noise_sweep') {
-    const gate = Math.sin((t / duration) * Math.PI);
-    return n * gate * (0.35 + 0.65 * t / duration);
-  }
-  return (sine(124 * t) * 0.3 + sine(510 * t) * 0.2 + n * 0.18) * env(t, 0.002, 0.5, 0, 0.22, duration);
 }
 
 function normalize(data, ceiling) {
@@ -232,9 +529,29 @@ for (const spec of kit) {
   strudel[spec.name] = [relativePath];
 }
 
+for (const spec of importedKit) {
+  const filePath = path.join(outDir, spec.path);
+  const sourcePath = path.join(rootDir, spec.sourcePath);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  if (fs.existsSync(sourcePath)) {
+    fs.copyFileSync(sourcePath, filePath);
+  }
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`Missing imported sample ${spec.name}: ${filePath}`);
+  }
+  samples.push({
+    name: spec.name,
+    role: spec.role,
+    path: spec.path,
+    license: freepatsLicense,
+    tags: spec.tags,
+  });
+  strudel[spec.name] = [spec.path];
+}
+
 writeText(path.join(outDir, 'manifest.json'), `${JSON.stringify({
   id: 'built-in-techno-kit-v1',
-  license,
+  license: `${license} Includes selected FreePats CC0 samples.`,
   sampleRate,
   samples,
 }, null, 2)}\n`);
@@ -252,6 +569,11 @@ npm run samples:generate
 \`\`\`
 
 The generated WAV files are project-owned audio and are redistributable with this application.
+
+The \`freepats/\` subset contains selected CC0 1.0 Universal samples from FreePats:
+
+- SynthesizerPercussion-SFZ-20220718
+- SynthSquare-SFZ+WAV-20200512
 
 Do not replace these files with third-party samples unless the original source explicitly allows raw sample redistribution.
 `);

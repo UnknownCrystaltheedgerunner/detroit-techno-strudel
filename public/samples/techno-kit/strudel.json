@@ -83,5 +83,44 @@
   ],
   "fx_room_hit": [
     "fx/fx_room_hit.wav"
+  ],
+  "fp_kick_04": [
+    "freepats/percussion/Kick04.wav"
+  ],
+  "fp_kick_06": [
+    "freepats/percussion/Kick06.wav"
+  ],
+  "fp_clap_01": [
+    "freepats/percussion/Clap01.wav"
+  ],
+  "fp_closed_hat_01": [
+    "freepats/percussion/ClosedHiHat01-01.wav"
+  ],
+  "fp_closed_hat_02": [
+    "freepats/percussion/ClosedHiHat02-01.wav"
+  ],
+  "fp_open_hat_02": [
+    "freepats/percussion/OpenHiHat02-01.wav"
+  ],
+  "fp_snare_09": [
+    "freepats/percussion/Snare09.wav"
+  ],
+  "fp_shaker_04": [
+    "freepats/percussion/Shaker04.wav"
+  ],
+  "fp_claves_01": [
+    "freepats/percussion/Claves01.wav"
+  ],
+  "fp_square_c4": [
+    "freepats/synth-square/C4.wav"
+  ],
+  "fp_square_e4": [
+    "freepats/synth-square/E4.wav"
+  ],
+  "fp_square_gsharp4": [
+    "freepats/synth-square/Gsharp4.wav"
+  ],
+  "fp_square_c5": [
+    "freepats/synth-square/C5.wav"
   ]
 }

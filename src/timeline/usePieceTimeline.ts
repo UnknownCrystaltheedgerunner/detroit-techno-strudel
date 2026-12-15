@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { getEnergyAtTime, getSectionAtTime } from '../music/sections';
 import type { ArrangementSection } from '../types/music';
 
@@ -34,7 +34,8 @@ export function getTimelineSnapshot(seconds: number, duration = 45, bpm = 136): 
 
 export function usePieceTimeline(duration = 45, bpm = 136, onComplete?: () => void) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [snapshot, setSnapshot] = useState(() => getTimelineSnapshot(0, duration, bpm));
+  const snapshotRef: MutableRefObject<TimelineSnapshot> = useRef(getTimelineSnapshot(0, duration, bpm));
+  const [section, setSection] = useState<ArrangementSection>(() => snapshotRef.current.section);
   const animationFrameRef = useRef<number | null>(null);
   const startedAtRef = useRef<number | null>(null);
   const latestConfigRef = useRef({ duration, bpm });
@@ -53,8 +54,10 @@ export function usePieceTimeline(duration = 45, bpm = 136, onComplete?: () => vo
   const stop = useCallback(() => {
     cancelAnimationFrameLoop();
     startedAtRef.current = null;
+    const resetSnapshot = getTimelineSnapshot(0, latestConfigRef.current.duration, latestConfigRef.current.bpm);
+    snapshotRef.current = resetSnapshot;
     setIsPlaying(false);
-    setSnapshot(getTimelineSnapshot(0, latestConfigRef.current.duration, latestConfigRef.current.bpm));
+    setSection((current) => (current.id === resetSnapshot.section.id ? current : resetSnapshot.section));
   }, [cancelAnimationFrameLoop]);
 
   const play = useCallback(() => {
@@ -73,12 +76,18 @@ export function usePieceTimeline(duration = 45, bpm = 136, onComplete?: () => vo
         latestConfigRef.current.duration,
         latestConfigRef.current.bpm,
       );
-      setSnapshot(nextSnapshot);
+      const prevSectionId = snapshotRef.current.section.id;
+      snapshotRef.current = nextSnapshot;
+
+      if (nextSnapshot.section.id !== prevSectionId) {
+        setSection(nextSnapshot.section);
+      }
 
       if (nextSnapshot.time >= nextSnapshot.duration) {
         startedAtRef.current = null;
         animationFrameRef.current = null;
         setIsPlaying(false);
+        setSection((current) => (current.id === nextSnapshot.section.id ? current : nextSnapshot.section));
         onCompleteRef.current?.();
         return;
       }
@@ -91,7 +100,9 @@ export function usePieceTimeline(duration = 45, bpm = 136, onComplete?: () => vo
 
   useEffect(() => {
     if (!isPlaying) {
-      setSnapshot((currentSnapshot) => getTimelineSnapshot(currentSnapshot.time, duration, bpm));
+      const updated = getTimelineSnapshot(snapshotRef.current.time, duration, bpm);
+      snapshotRef.current = updated;
+      setSection((current) => (current.id === updated.section.id ? current : updated.section));
     }
   }, [bpm, duration, isPlaying]);
 
@@ -99,7 +110,11 @@ export function usePieceTimeline(duration = 45, bpm = 136, onComplete?: () => vo
 
   return {
     isPlaying,
-    snapshot,
+    get snapshot() {
+      return snapshotRef.current;
+    },
+    snapshotRef,
+    section,
     play,
     stop,
   };

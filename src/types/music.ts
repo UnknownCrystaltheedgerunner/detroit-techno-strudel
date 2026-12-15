@@ -4,6 +4,8 @@ export type VisualModeId = 'thermal-fluid';
 
 export type MusicMode = 'generate' | 'template' | 'ai';
 
+export type TechnoStyleId = 'detroit-acid' | 'berlin-rumble' | 'hypnotic-minimal';
+
 export interface ArrangementSection {
   id: 'intro' | 'groove' | 'peak' | 'break' | 'outro';
   label: string;
@@ -23,6 +25,7 @@ export interface GenerationInput {
   bpm: number;
   visualMode: VisualModeId;
   intensity: number;
+  style?: TechnoStyleId;
   templateId?: string;
 }
 

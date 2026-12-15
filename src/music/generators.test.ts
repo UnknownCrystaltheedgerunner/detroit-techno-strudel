@@ -12,9 +12,12 @@ describe('techno kit metadata', () => {
 
   it('lists core sample roles', () => {
     expect(TECHNO_KIT_SAMPLES.kicks).toContain('kick_hard');
+    expect(TECHNO_KIT_SAMPLES.kicks).toContain('fp_kick_04');
     expect(TECHNO_KIT_SAMPLES.rumbles).toContain('rumble_c');
     expect(TECHNO_KIT_SAMPLES.hats).toContain('hat_metal');
+    expect(TECHNO_KIT_SAMPLES.hats).toContain('fp_closed_hat_01');
     expect(TECHNO_KIT_SAMPLES.stabs).toContain('stab_dark');
+    expect(TECHNO_KIT_SAMPLES.melodies).toContain('fp_square_c4');
   });
 
   it('picks deterministic samples within a role', () => {
@@ -25,7 +28,7 @@ describe('techno kit metadata', () => {
   });
 
   it('wraps negative seeds and offsets using normalized modulo', () => {
-    expect(pickKitSample('kicks', -2, 1)).toBe('kick_short');
+    expect(pickKitSample('kicks', -2, 1)).toBe('fp_kick_06');
   });
 
   it('ships a Strudel-compatible sample map with a base URL and array values', () => {
@@ -36,8 +39,10 @@ describe('techno kit metadata', () => {
 
     expect(sampleMap._base).toBe('/samples/techno-kit/');
     expect(sampleMap.kick_hard).toEqual(['kicks/kick_hard.wav']);
+    expect(sampleMap.fp_kick_04).toEqual(['freepats/percussion/Kick04.wav']);
     expect(sampleMap.rumble_c).toEqual(['bass/rumble_c.wav']);
     expect(sampleMap.stab_dark).toEqual(['synths/stab_dark.wav']);
+    expect(sampleMap.fp_square_c4).toEqual(['freepats/synth-square/C4.wav']);
   });
 });
 
@@ -96,14 +101,16 @@ describe('RuleBasedDetroitGenerator', () => {
       intensity: 0.9,
     });
 
-    expect(piece.bpm).toBeGreaterThanOrEqual(140);
+    expect(piece.bpm).toBeGreaterThanOrEqual(132);
     expect(piece.strudelCode).toContain("samples('/samples/techno-kit/strudel.json')");
     expect(piece.strudelCode).not.toContain('github:tidalcycles/dirt-samples');
     expect(piece.strudelCode).toContain('style: Detroit 909 pressure + industrial club weight');
+    expect(piece.strudelCode).toContain('arrange(');
     expect(piece.strudelCode).toContain('Engine');
     expect(piece.strudelCode).toContain('Rumble');
     expect(piece.strudelCode).toContain('Fracture');
     expect(piece.strudelCode).toContain('Pressure');
+    expect(piece.strudelCode).toContain('Motif');
     expect(piece.strudelCode).toMatch(
       new RegExp(TECHNO_KIT_SAMPLES.kicks.join('|')),
     );
@@ -119,6 +126,37 @@ describe('RuleBasedDetroitGenerator', () => {
     expect(piece.strudelCode).toMatch(
       new RegExp(TECHNO_KIT_SAMPLES.stabs.join('|')),
     );
+  });
+
+  it('supports all three techno styles in automatic generation', async () => {
+    const generator = new RuleBasedDetroitGenerator();
+
+    for (const style of ['detroit-acid', 'berlin-rumble', 'hypnotic-minimal'] as const) {
+      const piece = await generator.generate({
+        seed: `style-${style}`,
+        bpm: 0,
+        visualMode: 'thermal-fluid',
+        intensity: 0.85,
+        style,
+      });
+
+      expect(piece.strudelCode).toContain('arrange(');
+      expect(piece.strudelCode).toContain("samples('/samples/techno-kit/strudel.json')");
+      expect(piece.strudelCode).toContain('stack(engine, rumble, pressure, fracture, motif, stabs)');
+    }
+  });
+
+  it('keeps the club bed alive instead of leaving full silent sections', async () => {
+    const generator = new RuleBasedDetroitGenerator();
+    const piece = await generator.generate({
+      seed: 'continuous-floor',
+      bpm: 144,
+      visualMode: 'thermal-fluid',
+      intensity: 0.8,
+    });
+
+    expect(piece.strudelCode).not.toMatch(/gain\("<[^"]*\b0\b[^"]*"\)/);
+    expect(piece.strudelCode).not.toContain('<~ ~');
   });
 });
 
@@ -140,21 +178,40 @@ describe('TemplateVariantGenerator', () => {
     expect(piece.strudelCode).not.toContain('github:tidalcycles/dirt-samples');
   });
 
-  it('loads Black Room Rumble as a hard built-in-kit starting point', async () => {
+  it('loads Berlin Hard Techno (Rumble) as a hard built-in-kit starting point', async () => {
     const generator = new TemplateVariantGenerator();
     const piece = await generator.generate({
       seed: 'rumble',
       bpm: 144,
       visualMode: 'thermal-fluid',
       intensity: 0.85,
-      templateId: 'black-room-rumble',
+      templateId: 'berlin-hard-rumble',
     });
 
-    expect(piece.title).toContain('Black Room Rumble');
+    expect(piece.title).toContain('Berlin Hard Techno (Rumble)');
     expect(piece.bpm).toBe(144);
     expect(piece.strudelCode).toContain('style: Detroit 909 pressure + industrial club weight');
+    expect(piece.strudelCode).toContain('arrange(');
     expect(piece.strudelCode).toContain('Rumble');
-    expect(piece.strudelCode).toContain('Fracture');
     expect(piece.strudelCode).toContain('hard return');
+  });
+
+  it('keeps every flagship template structured with arrange() and a Motif voice', async () => {
+    const generator = new TemplateVariantGenerator();
+
+    for (const templateId of ['detroit-acid-909', 'berlin-hard-rumble', 'hypnotic-minimal-loop', 'dry-machine-pressure']) {
+      const piece = await generator.generate({
+        seed: templateId,
+        bpm: 140,
+        visualMode: 'thermal-fluid',
+        intensity: 0.75,
+        templateId,
+      });
+
+      expect(piece.strudelCode).toContain('Motif');
+      expect(piece.strudelCode).toContain('arrange(');
+      expect(piece.strudelCode).not.toMatch(/gain\("<[^"]*\b0\b[^"]*"\)/);
+      expect(piece.strudelCode).not.toContain('<~ ~');
+    }
   });
 });
