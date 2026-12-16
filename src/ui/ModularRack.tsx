@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Bookmark, Circle, Dices, Download, FolderOpen, Grid3x3, Layers, SlidersHorizontal } from 'lucide-react';
+import { Bookmark, Circle, Dices, Download, FolderOpen, Grid3x3, HelpCircle, Layers, SlidersHorizontal } from 'lucide-react';
 import { sampleAudioBands } from '../audio/strudelAudioBridge';
 import {
   SECTION_ORDER,
@@ -34,6 +34,7 @@ interface ModularRackProps {
   onDrawerModeChange: (mode: RackDrawerMode) => void;
   onQuickSave: () => void;
   onToggleExportWav: () => void;
+  onOpenGuide: () => void;
   onSaveProject: (customName?: string) => void;
   onLoadProject: (project: SavedProject) => void;
   onRenameProject: (id: string, nextName: string) => void;
@@ -79,6 +80,7 @@ export function ModularRack({
   onDrawerModeChange,
   onQuickSave,
   onToggleExportWav,
+  onOpenGuide,
   onSaveProject,
   onLoadProject,
   onRenameProject,
@@ -254,6 +256,16 @@ export function ModularRack({
           >
             <Layers size={13} aria-hidden="true" />
             Arrange
+          </button>
+          <button
+            type="button"
+            className="guide-trigger-btn"
+            title="新手引导"
+            aria-label="新手引导"
+            onClick={onOpenGuide}
+          >
+            <HelpCircle size={13} aria-hidden="true" />
+            Guide
           </button>
         </div>
       </div>

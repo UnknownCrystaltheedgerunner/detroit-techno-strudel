@@ -43,6 +43,12 @@ import { usePieceTimeline } from './timeline/usePieceTimeline';
 import type { GeneratedPiece, MusicMode, TechnoStyleId, VisualModeId } from './types/music';
 import { Controls } from './ui/Controls';
 import { ModularRack, type RackDrawerMode } from './ui/ModularRack';
+import {
+  ONBOARDING_STEPS,
+  OnboardingGuide,
+  hasDismissedOnboarding,
+  markOnboardingDismissed,
+} from './ui/OnboardingGuide';
 import { VisualStage } from './visuals/VisualStage';
 
 const ruleGenerator = new RuleBasedDetroitGenerator();
@@ -101,6 +107,8 @@ export function App() {
   const [isRecordingWav, setIsRecordingWav] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [justExportedWav, setJustExportedWav] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(() => !hasDismissedOnboarding());
+  const [guideStepIndex, setGuideStepIndex] = useState(0);
 
   const strudelRef = useRef<StrudelConsoleHandle>(null);
   const savedFeedbackTimerRef = useRef<number | null>(null);
@@ -400,8 +408,20 @@ export function App() {
     [applyRackUpdate],
   );
 
+  const handleCloseGuide = useCallback(() => {
+    markOnboardingDismissed();
+    setIsGuideOpen(false);
+  }, []);
+
+  const handleOpenGuide = useCallback(() => {
+    setGuideStepIndex(0);
+    setIsGuideOpen(true);
+  }, []);
+
+  const activeGuideStepId = isGuideOpen ? ONBOARDING_STEPS[guideStepIndex]?.id : undefined;
+
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-guide-step={activeGuideStepId}>
       <VisualStage
         mode={visualMode}
         snapshot={timeline.snapshot}
@@ -409,6 +429,12 @@ export function App() {
         visualHints={piece.visualHints}
         isPlaying={timeline.isPlaying}
         glassLayoutKey={`${musicMode}-${isConsoleOpen}-${drawerMode}-${savedProjects.length}`}
+      />
+      <OnboardingGuide
+        isOpen={isGuideOpen}
+        stepIndex={guideStepIndex}
+        onStepChange={setGuideStepIndex}
+        onClose={handleCloseGuide}
       />
       <Controls
         visualMode={visualMode}
@@ -452,6 +478,7 @@ export function App() {
         onDrawerModeChange={setDrawerMode}
         onQuickSave={() => handleSaveProject()}
         onToggleExportWav={handleToggleExportWav}
+        onOpenGuide={handleOpenGuide}
         onSaveProject={handleSaveProject}
         onLoadProject={handleLoadProject}
         onRenameProject={handleRenameProject}

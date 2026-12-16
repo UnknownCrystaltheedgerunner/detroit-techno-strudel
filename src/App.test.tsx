@@ -209,4 +209,30 @@ describe('App', () => {
     expect(screen.getByLabelText('Cylindrical lava lamp visual stage')).toBeInTheDocument();
     expect(screen.queryByLabelText('Strudel code')).not.toBeInTheDocument();
   });
+
+  it('shows the 4-step onboarding guide on first visit, persists dismissal, and reopens from Guide', async () => {
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    expect(screen.getByRole('dialog', { name: '新手快速引导' })).toBeInTheDocument();
+    expect(screen.getByText(/01 \/ 04/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '下一步' }));
+    expect(screen.getByText(/02 \/ 04/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '下一步' }));
+    expect(screen.getByText(/03 \/ 04/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '下一步' }));
+    expect(screen.getByText(/04 \/ 04/)).toBeInTheDocument();
+    expect(screen.getByText(/未播放时点 Export WAV/)).toBeInTheDocument();
+    expect(screen.getByText(/播放中点 Export WAV/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '开始体验' }));
+    expect(screen.queryByRole('dialog', { name: '新手快速引导' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '新手引导' }));
+    expect(screen.getByRole('dialog', { name: '新手快速引导' })).toBeInTheDocument();
+  });
 });
