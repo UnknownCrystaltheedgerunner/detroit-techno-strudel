@@ -64,6 +64,102 @@ const smoothedBands: AudioBands = {
 
 const internalNodes = new WeakSet<AudioNode>();
 const busesByContext = new WeakMap<AudioContext, MasterBus>();
+const trackedContexts = new Set<AudioContext>();
+
+// Minimal 1-sample silent WAV data URI for unlocking iOS Safari / WeChat hardware silent switch
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+let silentAudioEl: HTMLAudioElement | null = null;
+let mobileBridgeListenersAttached = false;
+let strudelMousedownPrimed = false;
+
+function trackContext(ctx: AudioContext) {
+  trackedContexts.add(ctx);
+}
+
+function playSilentBufferOnContext(ctx: AudioContext) {
+  try {
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    internalNodes.add(source);
+    const globalRef = globalThis as typeof globalThis & {
+      __detroitOrigAudioConnect?: (
+        this: AudioNode,
+        destination: AudioNode,
+        outputIndex?: number,
+        inputIndex?: number,
+      ) => AudioNode;
+    };
+    const rawConnect = globalRef.__detroitOrigAudioConnect ?? AudioNode.prototype.connect;
+    rawConnect.call(source, ctx.destination);
+    source.start(0);
+  } catch {
+    // Ignore if context is closed or restricted
+  }
+}
+
+export function unlockMobileAudio(): void {
+  if (typeof window === 'undefined') return;
+
+  // 1. iOS 17+ Safari AudioSession API: route WebAudio through media playback even when silent switch is ON
+  try {
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession && nav.audioSession.type !== 'playback') {
+      nav.audioSession.type = 'playback';
+    }
+  } catch {
+    // Ignore unsupported browsers
+  }
+
+  // 2. HTML5 <audio> unlock for iOS 15/16 Safari & WeChat WebView silent-switch bypass
+  try {
+    if (typeof document !== 'undefined' && !/jsdom/i.test(navigator?.userAgent ?? '')) {
+      if (!silentAudioEl) {
+        silentAudioEl = document.createElement('audio');
+        silentAudioEl.src = SILENT_WAV_DATA_URI;
+        silentAudioEl.setAttribute('playsinline', '');
+        silentAudioEl.preload = 'auto';
+      }
+      const playPromise = silentAudioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => undefined);
+      }
+    }
+  } catch {
+    // Ignore autoplay errors
+  }
+
+  // 3. Prime Strudel's mousedown-only initAudioOnFirstClick() on touch devices
+  if (!strudelMousedownPrimed && typeof document !== 'undefined' && typeof MouseEvent !== 'undefined') {
+    strudelMousedownPrimed = true;
+    try {
+      document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    } catch {
+      // Ignore synthetic dispatch errors
+    }
+  }
+
+  // 4. Synchronously resume EVERY tracked AudioContext (works around Strudel's `!a instanceof OfflineAudioContext` bug!)
+  if (masterBus) {
+    trackedContexts.add(masterBus.context);
+  }
+  trackedContexts.forEach((ctx) => {
+    try {
+      if (ctx.state === 'closed') {
+        trackedContexts.delete(ctx);
+        return;
+      }
+      if (ctx.state !== 'running') {
+        void ctx.resume();
+      }
+      playSilentBufferOnContext(ctx);
+    } catch {
+      // Ignore resume errors
+    }
+  });
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -463,6 +559,31 @@ export function installStrudelAudioBridge(): void {
     return;
   }
 
+  // Patch AudioContext constructor so we track Strudel's AudioContext the instant it is created
+  const win = window as typeof window & {
+    webkitAudioContext?: typeof AudioContext;
+    __detroitOrigAudioContext?: typeof AudioContext;
+  };
+  const NativeAudioContext = win.__detroitOrigAudioContext ?? win.AudioContext ?? win.webkitAudioContext;
+  if (NativeAudioContext && !win.__detroitOrigAudioContext) {
+    win.__detroitOrigAudioContext = NativeAudioContext;
+    const TrackedAudioContext = function (this: AudioContext, options?: AudioContextOptions) {
+      const instance = new NativeAudioContext(options);
+      trackContext(instance);
+      return instance;
+    } as unknown as typeof AudioContext;
+    TrackedAudioContext.prototype = NativeAudioContext.prototype;
+    Object.setPrototypeOf(TrackedAudioContext, NativeAudioContext);
+    try {
+      win.AudioContext = TrackedAudioContext;
+      if (win.webkitAudioContext) {
+        win.webkitAudioContext = TrackedAudioContext;
+      }
+    } catch {
+      // Some environments freeze window.AudioContext; connect() hook below still tracks it
+    }
+  }
+
   const globalRef = globalThis as typeof globalThis & {
     __detroitOrigAudioConnect?: typeof AudioNode.prototype.connect;
   };
@@ -488,6 +609,13 @@ export function installStrudelAudioBridge(): void {
     outputIndex?: number,
     inputIndex?: number,
   ) {
+    if (this.context && isRealtimeAudioContext(this.context)) {
+      trackContext(this.context);
+      if (this.context.state === 'suspended') {
+        void this.context.resume().catch(() => undefined);
+      }
+    }
+
     if (
       destination &&
       typeof AudioNode !== 'undefined' &&
@@ -508,6 +636,15 @@ export function installStrudelAudioBridge(): void {
 
     return originalConnect.apply(this, arguments as unknown as [AudioNode, number?, number?]);
   } as typeof AudioNode.prototype.connect;
+
+  // Unlock mobile audio on touchstart / touchend / pointerdown / click
+  if (!mobileBridgeListenersAttached && typeof document !== 'undefined') {
+    mobileBridgeListenersAttached = true;
+    const handleGesture = () => unlockMobileAudio();
+    document.addEventListener('touchstart', handleGesture, { passive: true, capture: true });
+    document.addEventListener('touchend', handleGesture, { passive: true, capture: true });
+    document.addEventListener('pointerdown', handleGesture, { passive: true, capture: true });
+  }
 
   isInstalled = true;
 }

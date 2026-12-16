@@ -1111,13 +1111,26 @@ select {
   }
 
   .controls {
-    right: 12px;
-    left: 12px;
+    top: 10px;
+    right: 10px;
+    left: 10px;
     grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .brand-lockup,
+  .controls label,
+  .controls button {
+    min-height: 38px;
+    padding: 4px 8px;
+    font-size: 11px;
   }
 
   .brand-lockup {
     grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .controls button {

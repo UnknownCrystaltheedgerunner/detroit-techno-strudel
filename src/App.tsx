@@ -6,6 +6,7 @@ import {
   setClubGlueEnabled,
   startAudioRecording,
   stopAudioRecording,
+  unlockMobileAudio,
 } from './audio/strudelAudioBridge';
 import { AIRewriteGenerator, createDirectModelRewriteClient } from './music/aiRewriteGenerator';
 import {
@@ -332,9 +333,11 @@ export function App() {
   }, []);
 
   const handlePlay = async () => {
+    unlockMobileAudio();
     const canStartTimeline = (await strudelRef.current?.play()) ?? true;
 
     if (canStartTimeline) {
+      unlockMobileAudio();
       timeline.play();
     }
   };
@@ -350,12 +353,14 @@ export function App() {
       finalizeWavRecording();
       return;
     }
+    unlockMobileAudio();
     startAudioRecording();
     setIsRecordingWav(true);
     setRecordingSeconds(0);
     if (!timeline.isPlaying) {
       const started = (await strudelRef.current?.play()) ?? true;
       if (started) {
+        unlockMobileAudio();
         timeline.play();
       } else {
         stopAudioRecording();
