@@ -67,6 +67,7 @@ vi.mock('three', () => {
 
 describe('App', () => {
   beforeEach(() => {
+    window.localStorage.clear();
     vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
     vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
   });
@@ -187,16 +188,16 @@ describe('App', () => {
     const toggle = screen.getByRole('button', { name: 'Code' });
     const consolePanel = container.querySelector('.strudel-console');
 
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(consolePanel).toHaveClass('open');
-
-    await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
     expect(consolePanel).not.toHaveClass('open');
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(consolePanel).toHaveClass('open');
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(consolePanel).not.toHaveClass('open');
   });
 
   it('renders Lava Room for the lava-room product URL', () => {

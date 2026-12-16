@@ -1,4 +1,5 @@
-import { Play, Square, Wand2 } from 'lucide-react';
+import { Code2, Play, Square, Wand2 } from 'lucide-react';
+import { SOUND_PACK_LIST, type SoundPackId } from '../music/soundPacks';
 import { TEMPLATES } from '../music/templates';
 import type { MusicMode, TechnoStyleId, VisualModeId } from '../types/music';
 
@@ -6,15 +7,18 @@ interface ControlsProps {
   visualMode: VisualModeId;
   musicMode: MusicMode;
   technoStyle: TechnoStyleId;
+  soundPackId: SoundPackId;
   templateId: string;
   aiApiUrl: string;
   aiApiKey: string;
   aiModel: string;
   sectionLabel: string;
   isPlaying: boolean;
+  isConsoleOpen: boolean;
   onVisualModeChange: (mode: VisualModeId) => void;
   onMusicModeChange: (mode: MusicMode) => void;
   onTechnoStyleChange: (style: TechnoStyleId) => void;
+  onSoundPackChange: (packId: SoundPackId) => void;
   onTemplateChange: (id: string) => void;
   onAiApiUrlChange: (url: string) => void;
   onAiApiKeyChange: (key: string) => void;
@@ -22,21 +26,25 @@ interface ControlsProps {
   onGenerate: () => void;
   onPlay: () => void;
   onStop: () => void;
+  onToggleConsole: () => void;
 }
 
 export function Controls({
   visualMode,
   musicMode,
   technoStyle,
+  soundPackId,
   templateId,
   aiApiUrl,
   aiApiKey,
   aiModel,
   sectionLabel,
   isPlaying,
+  isConsoleOpen,
   onVisualModeChange,
   onMusicModeChange,
   onTechnoStyleChange,
+  onSoundPackChange,
   onTemplateChange,
   onAiApiUrlChange,
   onAiApiKeyChange,
@@ -44,6 +52,7 @@ export function Controls({
   onGenerate,
   onPlay,
   onStop,
+  onToggleConsole,
 }: ControlsProps) {
   return (
     <nav className="controls" aria-label="Instrument controls">
@@ -87,11 +96,25 @@ export function Controls({
             onChange={(event) => onTechnoStyleChange(event.target.value as TechnoStyleId)}
           >
             <option value="detroit-acid">Detroit 909 / Acid 303</option>
-            <option value="berlin-rumble">Berlin Hard Techno (Rumble)</option>
+            <option value="berlin-rumble">Berlin Hard Techno</option>
             <option value="hypnotic-minimal">Hypnotic / Minimal Techno</option>
           </select>
         </label>
       )}
+
+      <label className={soundPackId === 'berlin-rave-140' ? 'pack-active-field' : ''}>
+        Sound pack
+        <select
+          value={soundPackId}
+          onChange={(event) => onSoundPackChange(event.target.value as SoundPackId)}
+        >
+          {SOUND_PACK_LIST.map((pack) => (
+            <option key={pack.id} value={pack.id}>
+              {pack.name}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {musicMode === 'ai' ? (
         <div className="ai-api-settings" aria-label="AI rewrite settings">
@@ -133,6 +156,16 @@ export function Controls({
       <button type="button" onClick={isPlaying ? onStop : onPlay}>
         {isPlaying ? <Square size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
         {isPlaying ? 'Stop' : 'Play'}
+      </button>
+
+      <button
+        type="button"
+        className={`code-toggle-btn${isConsoleOpen ? ' active' : ''}`}
+        aria-pressed={isConsoleOpen}
+        onClick={onToggleConsole}
+      >
+        <Code2 size={15} aria-hidden="true" />
+        Code
       </button>
     </nav>
   );

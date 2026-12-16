@@ -1,0 +1,33 @@
+{
+  "_base": "/samples/berlin-rave-pack/",
+  "br_kick_rave": [
+    "kicks/br_kick_rave.wav"
+  ],
+  "br_kick_gated": [
+    "kicks/br_kick_gated.wav"
+  ],
+  "br_kick_punch": [
+    "kicks/br_kick_punch.wav"
+  ],
+  "br_rumble_wall": [
+    "bass/br_rumble_wall.wav"
+  ],
+  "br_bass_donk": [
+    "bass/br_bass_donk.wav"
+  ],
+  "br_hoover": [
+    "synths/br_hoover.wav"
+  ],
+  "br_screech": [
+    "synths/br_screech.wav"
+  ],
+  "br_stab_trance": [
+    "synths/br_stab_trance.wav"
+  ],
+  "br_hat_offbeat": [
+    "hats/br_hat_offbeat.wav"
+  ],
+  "br_clap_rave": [
+    "snares-claps/br_clap_rave.wav"
+  ]
+}

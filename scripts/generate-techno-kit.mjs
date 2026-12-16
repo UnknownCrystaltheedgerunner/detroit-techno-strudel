@@ -404,30 +404,35 @@ function renderPercussion(name, data, seed, duration) {
     } else if (name === 'noise_shot') {
       data[i] = n * env(t, 0.001, 0.075, 0, 0.02, duration);
     } else if (name === 'sync_accent') {
-      phase += (180 + 1650 * Math.exp(-t / 0.022)) / sampleRate;
-      data[i] = shape((saw(phase) * 0.75 + n * 0.25) * env(t, 0.001, 0.055, 0, 0.015, duration), 2.6);
+      // Warm tight analog percussive tom-blip (no harsh sawtooth zap)
+      phase += (160 + 260 * Math.exp(-t / 0.025)) / sampleRate;
+      data[i] = shape(sine(phase) * 0.85 * env(t, 0.001, 0.065, 0, 0.015, duration), 1.4);
     } else {
-      // Industrial metallic clang (FM inharmonic)
-      const mod = sine(587 * t) * 4.5 * Math.exp(-t / 0.14);
-      data[i] = (sine(412 * t + mod) * 0.55 + sine(1183 * t) * 0.28 + n * 0.17) * env(t, 0.0015, 0.24, 0, 0.06, duration);
+      // Warm muted industrial low-tom / wooden knock (replaces harsh 1.2kHz FM clang)
+      phase += (135 + 145 * Math.exp(-t / 0.03)) / sampleRate;
+      data[i] = (sine(phase) * 0.72 + sine(phase * 1.5) * 0.18 + n * 0.1) * env(t, 0.0015, 0.16, 0, 0.04, duration);
     }
   }
   if (name === 'noise_shot') {
-    applyBiquad(data, 'bp', 2800, 1.5);
+    applyBiquad(data, 'bp', 1800, 1.2);
   } else if (name === 'metal_hit') {
-    applyBiquad(data, 'hp', 480, 0.8);
-    applySimpleReverb(data, 0.32, 0.68);
+    applyBiquad(data, 'lp', 850, 0.8);
+    applySimpleReverb(data, 0.25, 0.6);
   }
 }
 
 function renderSynth(name, data, seed, duration) {
   if (name === 'alarm_bell') {
+    // Mellow dub-techno minor chord bell (replaces piercing 1.3kHz alarm siren)
+    const notes = [48, 55, 58];
     for (let i = 0; i < data.length; i += 1) {
       const t = i / sampleRate;
-      const fm = sine(660 * t) * 2.4 * Math.exp(-t / 0.18);
-      data[i] = (sine(880 * t + fm) * 0.55 + sine(1327 * t) * 0.25) * env(t, 0.002, 0.42, 0, 0.15, duration);
+      let sum = 0;
+      for (const n of notes) sum += sine(midi(n) * t) / notes.length;
+      data[i] = sum * env(t, 0.004, 0.34, 0, 0.12, duration);
     }
-    applySimpleReverb(data, 0.35, 0.7);
+    applyBiquad(data, 'lp', 1450, 0.8);
+    applySimpleReverb(data, 0.38, 0.72);
     return;
   }
   // Detroit minor 9th / dub techno chord stabs

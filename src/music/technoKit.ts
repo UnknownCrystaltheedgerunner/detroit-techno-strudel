@@ -1,4 +1,6 @@
-export const TECHNO_KIT_SAMPLE_MAP_PATH = '/samples/techno-kit/strudel.json';
+const BASE_URL = (import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+
+export const TECHNO_KIT_SAMPLE_MAP_PATH = `${BASE_URL}samples/techno-kit/strudel.json`;
 
 export const TECHNO_KIT_SAMPLES = {
   kicks: ['kick_dry', 'kick_hard', 'kick_distorted', 'kick_short', 'fp_kick_04', 'fp_kick_06'],
