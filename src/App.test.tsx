@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -210,29 +210,42 @@ describe('App', () => {
     expect(screen.queryByLabelText('Strudel code')).not.toBeInTheDocument();
   });
 
-  it('shows the 4-step onboarding guide on first visit, persists dismissal, and reopens from Guide', async () => {
+  it('shows the English 4-step onboarding guide, detects real fluid drag on Step 3, and provides Export WAV mode tooltip', async () => {
     const user = userEvent.setup();
 
     render(<App />);
 
-    expect(screen.getByRole('dialog', { name: '新手快速引导' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Quick start guide' })).toBeInTheDocument();
     expect(screen.getByText(/01 \/ 04/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '下一步' }));
+    // Verify Export WAV hover tooltip describes both stopped and playing modes
+    const exportTooltip = screen.getByRole('tooltip', { hidden: true });
+    expect(exportTooltip).toHaveTextContent('When Stopped:');
+    expect(exportTooltip).toHaveTextContent('While Playing:');
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/02 \/ 04/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '下一步' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/03 \/ 04/)).toBeInTheDocument();
+    expect(screen.getByText(/Try it now: press and drag anywhere on the open fluid below/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '下一步' }));
+    // Real drag on the Thermal Fluid canvas completes Step 3's interactive check
+    const stage = screen.getByLabelText('Thermal Fluid visual stage');
+    fireEvent.pointerDown(stage, { button: 0, pointerId: 1, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(stage, { pointerId: 1, clientX: 340, clientY: 160 });
+    fireEvent.pointerUp(stage, { pointerId: 1 });
+    expect(screen.getByText(/Fluid modulation detected/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/04 \/ 04/)).toBeInTheDocument();
-    expect(screen.getByText(/未播放时点 Export WAV/)).toBeInTheDocument();
-    expect(screen.getByText(/播放中点 Export WAV/)).toBeInTheDocument();
+    expect(screen.getByText(/Export WAV \(When Stopped\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Export WAV \(While Playing\)/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '开始体验' }));
-    expect(screen.queryByRole('dialog', { name: '新手快速引导' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start Playing' }));
+    expect(screen.queryByRole('dialog', { name: 'Quick start guide' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '新手引导' }));
-    expect(screen.getByRole('dialog', { name: '新手快速引导' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quick Start Guide' }));
+    expect(screen.getByRole('dialog', { name: 'Quick start guide' })).toBeInTheDocument();
   });
 });

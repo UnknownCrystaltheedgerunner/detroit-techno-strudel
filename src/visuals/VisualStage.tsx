@@ -12,6 +12,7 @@ interface VisualStageProps {
   visualHints?: VisualHint[];
   isPlaying?: boolean;
   glassLayoutKey?: string;
+  onFluidDragInteract?: () => void;
 }
 
 interface GlassRect {
@@ -77,6 +78,7 @@ export function VisualStage({
   visualHints = [],
   isPlaying = false,
   glassLayoutKey = '',
+  onFluidDragInteract,
 }: VisualStageProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const fallbackSnapshotRef = useRef(snapshot);
@@ -332,6 +334,7 @@ export function VisualStage({
     if (!pointerStateRef.current.active) {
       return;
     }
+    onFluidDragInteract?.();
     updatePointerMod(event.clientX, event.clientY);
   };
 

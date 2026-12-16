@@ -109,6 +109,7 @@ export function App() {
   const [justExportedWav, setJustExportedWav] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(() => !hasDismissedOnboarding());
   const [guideStepIndex, setGuideStepIndex] = useState(0);
+  const [hasDraggedFluidInGuide, setHasDraggedFluidInGuide] = useState(false);
 
   const strudelRef = useRef<StrudelConsoleHandle>(null);
   const savedFeedbackTimerRef = useRef<number | null>(null);
@@ -415,10 +416,17 @@ export function App() {
 
   const handleOpenGuide = useCallback(() => {
     setGuideStepIndex(0);
+    setHasDraggedFluidInGuide(false);
     setIsGuideOpen(true);
   }, []);
 
   const activeGuideStepId = isGuideOpen ? ONBOARDING_STEPS[guideStepIndex]?.id : undefined;
+
+  const handleFluidDragInteract = useCallback(() => {
+    if (isGuideOpen && ONBOARDING_STEPS[guideStepIndex]?.id === 'xy-fluid') {
+      setHasDraggedFluidInGuide(true);
+    }
+  }, [guideStepIndex, isGuideOpen]);
 
   return (
     <main className="app-shell" data-guide-step={activeGuideStepId}>
@@ -429,10 +437,12 @@ export function App() {
         visualHints={piece.visualHints}
         isPlaying={timeline.isPlaying}
         glassLayoutKey={`${musicMode}-${isConsoleOpen}-${drawerMode}-${savedProjects.length}`}
+        onFluidDragInteract={handleFluidDragInteract}
       />
       <OnboardingGuide
         isOpen={isGuideOpen}
         stepIndex={guideStepIndex}
+        hasDraggedFluid={hasDraggedFluidInGuide}
         onStepChange={setGuideStepIndex}
         onClose={handleCloseGuide}
       />

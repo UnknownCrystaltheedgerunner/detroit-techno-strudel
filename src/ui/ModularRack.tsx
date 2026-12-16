@@ -185,29 +185,38 @@ export function ModularRack({
           <span className="rack-xy-hint">DRAG FLUID FOR FILTER / DUB</span>
         </div>
         <div className="rack-tabs" role="tablist" aria-label="Rack views">
-          <button
-            type="button"
-            className={`export-wav-btn${isRecordingWav ? ' recording' : justExportedWav ? ' exported' : ''}`}
-            onClick={onToggleExportWav}
-            title={
-              isRecordingWav
-                ? 'Stop recording and download stereo WAV'
-                : 'Record & export stereo 16-bit WAV (auto-plays if stopped)'
-            }
-          >
-            {isRecordingWav ? (
-              <>
-                <Circle size={11} className="rec-dot-icon" aria-hidden="true" />
-                Save WAV ({String(Math.floor(recordingSeconds / 60)).padStart(2, '0')}:
-                {String(recordingSeconds % 60).padStart(2, '0')})
-              </>
-            ) : (
-              <>
-                <Download size={13} aria-hidden="true" />
-                {justExportedWav ? 'WAV Saved' : 'Export WAV'}
-              </>
-            )}
-          </button>
+          <div className="export-wav-wrap">
+            <button
+              type="button"
+              className={`export-wav-btn${isRecordingWav ? ' recording' : justExportedWav ? ' exported' : ''}`}
+              aria-describedby="export-wav-tooltip"
+              onClick={onToggleExportWav}
+            >
+              {isRecordingWav ? (
+                <>
+                  <Circle size={11} className="rec-dot-icon" aria-hidden="true" />
+                  Save WAV ({String(Math.floor(recordingSeconds / 60)).padStart(2, '0')}:
+                  {String(recordingSeconds % 60).padStart(2, '0')})
+                </>
+              ) : (
+                <>
+                  <Download size={13} aria-hidden="true" />
+                  {justExportedWav ? 'WAV Saved' : 'Export WAV'}
+                </>
+              )}
+            </button>
+            <div id="export-wav-tooltip" role="tooltip" className="export-wav-tooltip">
+              <strong>EXPORT STEREO WAV (44.1kHz)</strong>
+              <p>
+                <span>When Stopped:</span> Auto-plays from 0:00 and saves the full 45s track (click again anytime to
+                save early).
+              </p>
+              <p>
+                <span>While Playing:</span> Records your live session from right now (XY sweeps &amp; edits) until you
+                click Save WAV or Stop.
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             className={`quick-save-btn${justSaved ? ' saved' : ''}`}
@@ -260,8 +269,8 @@ export function ModularRack({
           <button
             type="button"
             className="guide-trigger-btn"
-            title="新手引导"
-            aria-label="新手引导"
+            title="Quick Start Guide"
+            aria-label="Quick Start Guide"
             onClick={onOpenGuide}
           >
             <HelpCircle size={13} aria-hidden="true" />
